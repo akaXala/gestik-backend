@@ -1,10 +1,10 @@
+DROP TABLE IF EXISTS archivos                  CASCADE;
 DROP TABLE IF EXISTS formato_entrega_detalle   CASCADE;
 DROP TABLE IF EXISTS formato_entrega           CASCADE;
 DROP TABLE IF EXISTS asignar_tecnico           CASCADE;
 DROP TABLE IF EXISTS orden_servicio_soporte    CASCADE;
 DROP TABLE IF EXISTS orden_servicio_material   CASCADE;
 DROP TABLE IF EXISTS orden_servicio_pantalla   CASCADE;
-DROP TABLE IF EXISTS orden_detalles            CASCADE;
 DROP TABLE IF EXISTS orden_servicio            CASCADE;
 DROP TABLE IF EXISTS productos                 CASCADE;
 DROP TABLE IF EXISTS categoria_producto        CASCADE;
@@ -18,7 +18,6 @@ DROP TABLE IF EXISTS empleados                 CASCADE;
 DROP TABLE IF EXISTS sucursales                CASCADE;
 DROP TABLE IF EXISTS usuarios                  CASCADE;
 DROP TABLE IF EXISTS roles                     CASCADE;
-DROP TYPE  IF EXISTS estatus_orden_enum CASCADE;
 DROP TYPE  IF EXISTS tipo_entrega_enum  CASCADE;
 
 CREATE TYPE tipo_entrega_enum  AS ENUM ('Domicilio', 'Envio', 'Sucursal');
