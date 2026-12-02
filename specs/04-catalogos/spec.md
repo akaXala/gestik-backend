@@ -137,7 +137,7 @@ Un commit por tarea; antes de cada commit, `./mvnw -q verify`. Sin `Co-Authored-
 - [x] T01 Sucursales (entidad, repositorio, DTO, mapper, servicio, controller con Swagger) y los 6 `@MockitoBean` en `GestikApplicationTests` (RF-04-01…05, RF-04-07…10, RN-04-01…03) → `feat(sucursal): CRUD de sucursales con borrado lógico [spec-04]`
 - [x] T02 Métodos de pago → `feat(metodopago): CRUD de métodos de pago con borrado lógico [spec-04]`
 - [x] T03 Medios de contacto → `feat(mediocontacto): CRUD de medios de contacto con borrado lógico [spec-04]`
-- [ ] T04 Estatus de pago, con borrado físico y 409 si está en uso (RF-04-06) → `feat(estatuspago): CRUD de estatus de pago [spec-04]`
+- [x] T04 Estatus de pago, con borrado físico y 409 si está en uso (RF-04-06) → `feat(estatuspago): CRUD de estatus de pago [spec-04]`
 - [ ] T05 Disponibilidades de soporte, igual que T04 → `feat(disponibilidad): CRUD de disponibilidades de soporte [spec-04]`
 - [ ] T06 Roles → `feat(rol): CRUD de roles con borrado lógico [spec-04]`
 - [ ] T07 Verificar CA-04-01…11 con `curl` en local contra la BD en la nube, limpiar las filas `ZZ-prueba-…` y registrar resultados abajo
