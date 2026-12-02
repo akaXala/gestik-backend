@@ -8,7 +8,7 @@ Un commit por tarea; antes de cada commit, `./mvnw -q verify`. Sin `Co-Authored-
 - [x] T04 CRUD de empleados con Swagger (RF-07-01, 03, 05, 06, 08, RN-07-02…04, 06) → `feat(empleado): CRUD de empleados ligados a su usuario [spec-07]`
 - [x] T05 Verificar CA-07-01…10 en local, limpiar filas de prueba y registrar resultados
 - [x] T06 Verificación Docker (CA-07-11) → `docs(spec): verificación local y Docker del personal [spec-07]`
-- [ ] T07 Push de la rama y Pull Request a `main`; **pedir confirmación** antes de mergear
+- [x] T07 Push de la rama y Pull Request a `main`; **pedir confirmación** antes de mergear
 - [ ] T08 Verificar CA-07-12 en Render, estado `Verificada` y `ROADMAP.md` (rama corta + PR) → `docs(spec): verificación del personal en Render [spec-07]`
 
 ## Resultado de la verificación
