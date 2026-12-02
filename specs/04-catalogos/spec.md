@@ -1,5 +1,5 @@
 # Spec 04 ⚡ — Catálogos (CRUD)
-**Estado:** Implementada · **Modo:** rápido (spec, plan y tareas en este archivo, una sola aprobación) · **Rúbrica:** Lógica de negocio con CRUD de todas las entidades (15), Swagger UI (10) · **Depende de:** Specs 01 y 02
+**Estado:** Verificada · **Modo:** rápido (spec, plan y tareas en este archivo, una sola aprobación) · **Rúbrica:** Lógica de negocio con CRUD de todas las entidades (15), Swagger UI (10) · **Depende de:** Specs 01 y 02
 
 # 1. Spec
 
@@ -142,8 +142,8 @@ Un commit por tarea; antes de cada commit, `./mvnw -q verify`. Sin `Co-Authored-
 - [x] T06 Roles → `feat(rol): CRUD de roles con borrado lógico [spec-04]`
 - [x] T07 Verificar CA-04-01…11 con `curl` en local contra la BD en la nube, limpiar las filas `ZZ-prueba-…` y registrar resultados abajo
 - [x] T08 Verificación Docker (CA-04-12) → `docs(spec): verificación local y Docker de los catálogos [spec-04]`
-- [ ] T09 Push de la rama y Pull Request a `main`; **pedir confirmación** antes de mergear (Render despliega desde `main`); borrar la rama
-- [ ] T10 Verificar CA-04-13 en la URL pública, estado `Verificada` y actualizar `ROADMAP.md` (rama corta + PR) → `docs(spec): verificación de los catálogos en Render [spec-04]`
+- [x] T09 Push de la rama y Pull Request a `main`; **pedir confirmación** antes de mergear (Render despliega desde `main`); borrar la rama
+- [x] T10 Verificar CA-04-13 en la URL pública, estado `Verificada` y actualizar `ROADMAP.md` (rama corta + PR) → `docs(spec): verificación de los catálogos en Render [spec-04]`
 
 ## Resultado de la verificación
 | CA | Resultado | Evidencia (comando / respuesta) |
@@ -160,7 +160,7 @@ Un commit por tarea; antes de cada commit, `./mvnw -q verify`. Sin `Co-Authored-
 | CA-04-10 | OK | `/v3/api-docs`: 6 etiquetas de catálogo con 5 operaciones cada una (+1 de Notificaciones = 31), todas con resumen y respuestas (p. ej. estatus de pago `DELETE`: 204, 400, 404, 409, 500); `CreateSucursalDTO` trae ejemplos, `maxLength` y `pattern`. `grep` en controllers: ninguno importa repositorio ni entidad; 0 `try`, `@Data`, `@Autowired`, `System.out` ni `TODO` en `catalogo/` |
 | CA-04-11 | OK | Tras las pruebas quedaban 4 filas `ZZ-prueba-…` inactivas (sucursal, método de pago, medio de contacto, rol, todas id 101). Se listaron y se borraron con `DELETE … WHERE nombre LIKE 'ZZ-prueba-%' AND activo = FALSE` en una transacción. Conteos finales: 2, 4, 4, 3, 3, 3; folios TX=4 y PL=2 sin cambio |
 | CA-04-12 | OK | `docker build -t gestik .` (BUILD_EXIT=0, imagen creada 17:16 UTC, comprobada) y `docker run --env-file .env -p 8081:8080 gestik` → health `UP`, `GET /api/v1/gestik/sucursales` → 200 con las 2 sucursales, `/v3/api-docs` con 13 rutas, 0 `ERROR` en el log |
-| CA-04-13 | | |
+| CA-04-13 | OK | Tras el merge de la PR #1 (`2a2c41a`) Render desplegó en ~50 s. En `https://gestik-backend.onrender.com`: `GET /api/v1/gestik/sucursales` → 200 con TX (folioUltimo 4) y PL (2); los otros 5 listados → 200 con 4, 4, 3, 3 y 3 registros ordenados por id; `/v3/api-docs` lista 6 grupos de 5 operaciones (+1 de Notificaciones = 31) y `servers[0]` es la URL de Render; Swagger UI 200. Ciclo con una disponibilidad de prueba: `POST` → 201 (id 201), `GET` → 200, `POST` repetido → 409, `DELETE` → 204, `GET` → 404; la lista volvió a 3 filas, sin residuos |
 
 ## Observaciones
 - **Boot 4 y `EntityManager`:** `SucursalServiceImpl` recibe el `EntityManager` por constructor (para `refresh` tras el insert y leer `folio_ultimo`). Funciona en la app real; en el perfil `test` (sin JPA) se simula con `@MockitoBean`.
@@ -168,3 +168,5 @@ Un commit por tarea; antes de cada commit, `./mvnw -q verify`. Sin `Co-Authored-
 - **Ejemplos de Swagger:** los ejemplos válidos crean filas reales al probarlos en la URL pública (por ejemplo la sucursal `ZZ`); una segunda ejecución da 409 por nombre repetido.
 - **Orden de los listados (revisión de la PR):** `findAll` y `findByActivo…True` no tenían `ORDER BY`, así que el orden no estaba garantizado. Ahora los seis listados ordenan por su id (`Sort.by("idX")`). Se comprobó el SQL con `show-sql` (`… order by x1_0.id_…`) y que los 6 `GET` responden 200 con los mismos registros.
 - **Generación:** los seis módulos salieron de una plantilla para que fueran idénticos; el código es el de cada commit, sin dependencia del generador.
+- **Render:** se usó una disponibilidad para el ciclo porque su borrado es físico y no deja filas inactivas. El borrado lógico de los otros cuatro catálogos se verificó en local (CA-04-08).
+- **Flujo de Git:** la PR #1 se creó y mergeó desde GitHub porque el token no tenía permiso de Pull requests; ya se corrigió.
