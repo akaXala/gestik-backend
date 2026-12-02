@@ -91,7 +91,7 @@ Forma de `ErrorResponse`: `{"fecha":"2026-12-02T10:15:30","estatus":404,"error":
 - Paginación, caché, métricas adicionales o CI/CD distinto del auto-deploy de Render.
 
 ## Supuestos y preguntas abiertas
-- **P1 — Versión de Java (requiere tu decisión).** CLAUDE.md pide **Java 21**; el `pom.xml` generado tiene `java.version=25`. *Recomendación:* bajar a **21** (LTS, la que dice CLAUDE.md y las imágenes `temurin:21`; compila bien con el JDK 25 local usando `--release`). Si prefieres 25, el Dockerfile usa imágenes de 25.
+- **P1 — Versión de Java. Decidido (usuario): Java 25** (última LTS). El `pom.xml` ya la tiene; el Dockerfile usa imágenes de Java 25. CLAUDE.md dice 21: queda como diferencia anotada, no se cambia el pom.
 - **P2 — Rama base.** `spec/02-fundacion` se creó desde `spec/01-base-datos` (spec 01 aún no está en `main`). Al final se pedirá aprobación para hacer merge a `main` y `git push`; Render despliega solo desde `main`.
 - **S1 — Paquete raíz.** Se mueve `GestikBackendApplication` a `com.ipn.mx.GestikApplication` (y su prueba), según CLAUDE.md §4.1. Es necesario para que se escaneen los paquetes `config`, `utilerias` y los módulos.
 - **S2 — Boot 4.2.0.** CLAUDE.md dice 4.1.x, pero el proyecto ya está en 4.2.0 y compila; se queda en 4.2.0. Se anota la diferencia en el plan, no se cambia CLAUDE.md.
