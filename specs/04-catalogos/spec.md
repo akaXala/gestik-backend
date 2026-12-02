@@ -1,5 +1,5 @@
 # Spec 04 ⚡ — Catálogos (CRUD)
-**Estado:** Aprobada · **Modo:** rápido (spec, plan y tareas en este archivo, una sola aprobación) · **Rúbrica:** Lógica de negocio con CRUD de todas las entidades (15), Swagger UI (10) · **Depende de:** Specs 01 y 02
+**Estado:** Implementada · **Modo:** rápido (spec, plan y tareas en este archivo, una sola aprobación) · **Rúbrica:** Lógica de negocio con CRUD de todas las entidades (15), Swagger UI (10) · **Depende de:** Specs 01 y 02
 
 # 1. Spec
 
