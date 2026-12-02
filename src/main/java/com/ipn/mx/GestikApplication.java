@@ -1,13 +1,13 @@
-package com.ipn.mx.gestikbackend;
+package com.ipn.mx;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class GestikBackendApplication {
+public class GestikApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(GestikBackendApplication.class, args);
+        SpringApplication.run(GestikApplication.class, args);
     }
 
 }
