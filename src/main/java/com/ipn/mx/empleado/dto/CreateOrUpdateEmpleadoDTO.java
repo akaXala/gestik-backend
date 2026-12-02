@@ -7,7 +7,9 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-@Schema(description = "Datos para crear o actualizar un empleado")
+// El ejemplo completo omite idUsuario: así «Try it out» no manda un id inventado
+@Schema(description = "Datos para crear o actualizar un empleado",
+        example = "{\"nombre\":\"Carla García\",\"correo\":\"carla.garcia@example.com\",\"idSucursal\":1}")
 public record CreateOrUpdateEmpleadoDTO(
 
         @Schema(description = "Nombre completo", example = "Carla García")
