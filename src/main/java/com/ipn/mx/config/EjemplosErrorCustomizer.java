@@ -1,0 +1,78 @@
+package com.ipn.mx.config;
+
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.media.MediaType;
+import org.springdoc.core.customizers.OpenApiCustomizer;
+import org.springframework.stereotype.Component;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Pone en cada respuesta de error documentada un ejemplo acorde con su código HTTP y su ruta.
+ * Sin esto Swagger mostraría en todas el mismo ejemplo fijo del esquema {@code ErrorResponse}.
+ * Al ser global, también cubre los endpoints de las specs siguientes sin tocar sus controllers.
+ */
+@Component
+public class EjemplosErrorCustomizer implements OpenApiCustomizer {
+
+    private static final String REF_ERROR = "#/components/schemas/ErrorResponse";
+    private static final String FECHA = "2026-12-02T10:15:30";
+
+    @Override
+    public void customise(OpenAPI openApi) {
+        if (openApi.getPaths() == null) {
+            return;
+        }
+        openApi.getPaths().forEach((ruta, item) -> item.readOperationsMap().forEach((metodo, operacion) -> {
+            if (operacion.getResponses() == null) {
+                return;
+            }
+            boolean conCuerpo = operacion.getRequestBody() != null;
+            operacion.getResponses().forEach((codigo, respuesta) -> {
+                if (respuesta.getContent() == null) {
+                    return;
+                }
+                for (MediaType tipo : respuesta.getContent().values()) {
+                    if (tipo.getSchema() != null && REF_ERROR.equals(tipo.getSchema().get$ref())) {
+                        Map<String, Object> ejemplo = ejemplo(codigo, ruta, conCuerpo);
+                        if (ejemplo != null) {
+                            tipo.setExample(ejemplo);
+                        }
+                    }
+                }
+            });
+        }));
+    }
+
+    private static Map<String, Object> ejemplo(String codigo, String ruta, boolean conCuerpo) {
+        // {id}, {idOrden}… → 5, para que el ejemplo parezca una ruta real
+        String rutaEjemplo = ruta.replaceAll("\\{[^}]+}", "5");
+        return switch (codigo) {
+            case "400" -> conCuerpo
+                    ? armar(400, "Bad Request", "Datos inválidos",
+                            List.of("El campo nombre no puede estar vacío"), rutaEjemplo)
+                    : armar(400, "Bad Request", "El parámetro 'id' tiene un valor inválido", List.of(), rutaEjemplo);
+            case "404" -> armar(404, "Not Found", "El registro 5 no existe", List.of(), rutaEjemplo);
+            case "409" -> armar(409, "ERROR: duplicate key value violates unique constraint \"nombre_key\"",
+                    "La operación viola una restricción de la base de datos", List.of(), rutaEjemplo);
+            case "413" -> armar(413, "Content Too Large", "El archivo excede el tamaño máximo permitido",
+                    List.of(), rutaEjemplo);
+            case "500" -> armar(500, "Internal Server Error", "Ocurrió un error inesperado", List.of(), rutaEjemplo);
+            default -> null;
+        };
+    }
+
+    private static Map<String, Object> armar(int estatus, String error, String mensaje, List<String> errores,
+                                             String ruta) {
+        Map<String, Object> cuerpo = new LinkedHashMap<>();
+        cuerpo.put("fecha", FECHA);
+        cuerpo.put("estatus", estatus);
+        cuerpo.put("error", error);
+        cuerpo.put("mensaje", mensaje);
+        cuerpo.put("errores", errores);
+        cuerpo.put("ruta", ruta);
+        return cuerpo;
+    }
+}
