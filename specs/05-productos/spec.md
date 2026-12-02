@@ -1,5 +1,5 @@
 # Spec 05 ⚡ — Productos y categorías (CRUD)
-**Estado:** Borrador · **Modo:** rápido (spec, plan y tareas en este archivo, una sola aprobación) · **Rúbrica:** Lógica de negocio con CRUD de todas las entidades (15), Swagger UI (10) · **Depende de:** Specs 01, 02 y 04 (mismo patrón de capas)
+**Estado:** Aprobada · **Modo:** rápido (spec, plan y tareas en este archivo, una sola aprobación) · **Rúbrica:** Lógica de negocio con CRUD de todas las entidades (15), Swagger UI (10) · **Depende de:** Specs 01, 02 y 04 (mismo patrón de capas)
 
 # 1. Spec
 
