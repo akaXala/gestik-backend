@@ -445,13 +445,28 @@ INSERT INTO usuarios (nombre_usuario, password_hash, id_rol) VALUES
     ('lramirezs',   '$2b$10$mII3.IqYBpAEzCpv5kvW7.9.83hXyHrG7YPbt4yrnzgTFnclIB2HC', 2),
     ('sfloresm',    '$2b$10$J3K5sdJ/edK8vJ2.L8mfTOSNEiR/nsCOp.J5iH5yhgOncJN2e8FZi', 2);
 
-INSERT INTO empleados (nombre, activo_empleado, id_sucursal, id_usuario) VALUES
+-- Correos de prueba con @example.com: cambiarlos por uno real antes de probar el envío (spec 03)
+INSERT INTO empleados (nombre, activo_empleado, correo, id_sucursal, id_usuario) VALUES
     -- Sucursal Texcoco (id_sucursal = 1)
-    ('Juan Pérez',        TRUE, 1, 1),
-    ('Ana Martínez',      TRUE, 1, 2),
-    ('Roberto Hernández', TRUE, 1, 3),
-    
+    ('Juan Pérez',        TRUE, 'juan.perez@example.com',        1, 1),
+    ('Ana Martínez',      TRUE, 'ana.martinez@example.com',      1, 2),
+    ('Roberto Hernández', TRUE, 'roberto.hernandez@example.com', 1, 3),
+
     -- Sucursal Plutarco (id_sucursal = 2)
-    ('María López',       TRUE, 2, 4),
-    ('Luis Ramírez',      TRUE, 2, 5),
-    ('Sofía Flores',      TRUE, 2, 6);
+    ('María López',       TRUE, 'maria.lopez@example.com',       2, 4),
+    ('Luis Ramírez',      TRUE, 'luis.ramirez@example.com',      2, 5),
+    ('Sofía Flores',      TRUE, 'sofia.flores@example.com',      2, 6);
+
+-- ---------------------------------------------------------------------
+-- DATOS DE PRUEBA: clientes y direcciones
+-- ---------------------------------------------------------------------
+INSERT INTO cliente (nombre, empresa, telefono, correo) VALUES
+    ('Carlos Ramírez Soto',    NULL,                     '5512345678', 'carlos.ramirez@example.com'),   -- id 1
+    ('Laura Gómez Pineda',     'Restaurante La Palma',   '5587654321', 'laura.gomez@example.com'),      -- id 2
+    ('Miguel Ángel Torres Díaz', NULL,                   '5555123456', 'miguel.torres@example.com');    -- id 3
+
+INSERT INTO direcciones (direccion, colonia, ciudad, cp, referencias, id_cliente) VALUES
+    ('Av. Hidalgo 120',            'Centro',          'Texcoco',          '56100', 'Casa azul, portón negro',        1),  -- id 1
+    ('Calle Nezahualcóyotl 45',    'La Conchita',     'Texcoco',          '56130', 'Oficina, segundo piso',          1),  -- id 2
+    ('Av. Plutarco Elías Calles 880', 'Granjas México', 'Iztacalco',      '08400', 'Frente al parque',               2),  -- id 3
+    ('Calle Morelos 33',           'San Mateo',       'Texcoco',          '56170', NULL,                             3);  -- id 4
