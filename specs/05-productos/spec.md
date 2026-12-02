@@ -132,7 +132,7 @@ Un commit por tarea; antes de cada commit, `./mvnw -q verify`. Sin `Co-Authored-
 - [x] T01 Entidades `CategoriaProducto` y `Producto` y sus repositorios (con `@EntityGraph`), y los dos `@MockitoBean` nuevos (RF-05-05, RF-05-06) → `feat(producto): entidades y repositorios de productos y categorías [spec-05]`
 - [x] T02 CRUD de categorías de producto con la regla de baja (RF-05-01…03, RF-05-07, RF-05-08, RN-05-02) → `feat(producto): CRUD de categorías de producto con borrado lógico [spec-05]`
 - [x] T03 CRUD de productos con el filtro `?categoria=` y las reglas de categoría activa (RF-05-01…08, RN-05-01, RN-05-03) → `feat(producto): CRUD de productos con filtro por categoría [spec-05]`
-- [ ] T04 Verificar CA-05-01…11 con `curl` en local contra la BD en la nube, limpiar las filas `ZZ-prueba-…` y registrar resultados
+- [x] T04 Verificar CA-05-01…11 con `curl` en local contra la BD en la nube, limpiar las filas `ZZ-prueba-…` y registrar resultados
 - [ ] T05 Verificación Docker (CA-05-12) → `docs(spec): verificación local y Docker de los productos [spec-05]`
 - [ ] T06 Push de la rama y Pull Request a `main`; **pedir confirmación** antes de mergear (Render despliega desde `main`)
 - [ ] T07 Verificar CA-05-13 en la URL pública, estado `Verificada` y actualizar `ROADMAP.md` (rama corta + PR) → `docs(spec): verificación de los productos en Render [spec-05]`
@@ -140,17 +140,17 @@ Un commit por tarea; antes de cada commit, `./mvnw -q verify`. Sin `Co-Authored-
 ## Resultado de la verificación
 | CA | Resultado | Evidencia (comando / respuesta) |
 |---|---|---|
-| CA-05-01 | | |
-| CA-05-02 | | |
-| CA-05-03 | | |
-| CA-05-04 | | |
-| CA-05-05 | | |
-| CA-05-06 | | |
-| CA-05-07 | | |
-| CA-05-08 | | |
-| CA-05-09 | | |
-| CA-05-10 | | |
-| CA-05-11 | | |
+| CA-05-01 | OK | `./mvnw -q verify` → exit 0, 19 pruebas (la de `EjemplosErrorCustomizer` suma una a las 18 previstas) |
+| CA-05-02 | OK | `GET /categorias-producto` → 6; `GET /productos` → 17 ordenados 1…17; id 1 = `{"precio":199.99,"nombreCategoria":"Soportes Movibles"}`, id 17 con `1000.00` |
+| CA-05-03 | OK | `?categoria=2` → 200, 6 productos, todos de la categoría 2; `=4` → `200 []`; `=999` → 404 «La categoría 999 no existe»; `=abc` → 400 |
+| CA-05-04 | OK | `/productos/1` → 200; `/9999` → 404 «El producto 9999 no existe»; `/abc` → 400; producto dado de baja → 404 (ver CA-05-08) |
+| CA-05-05 | OK | POST con `"  ZZ-prueba-catA  "` → 201, nombre sin espacios (id 101); `""` → 400; 101 caracteres → 400; repetida (propia y «Soportes Fijos») → 409 |
+| CA-05-06 | OK | precio `100` → 201 con `100.00` y `nombreCategoria`; 10 casos inválidos (precio 0, −5, 1.234, 100000000, `"abc"`, sin precio; nombre vacío o de 101; sin `idCategoria`; categoría 9999) → todos 400; categoría inactiva → 400; nombre repetido (propio y `NB-X200`) → 409 |
+| CA-05-07 | OK | PUT cambia nombre, precio (`250.50`) y categoría; visible en `GET` y en el filtro de la nueva (vacío en la anterior); `/9999` → 404; categoría inactiva → 400; nombre de otro producto → 409 |
+| CA-05-08 | OK | `DELETE` → 204; `GET` → 404; fuera de listado y de filtro; segundo `DELETE` → 404 |
+| CA-05-09 | OK | `DELETE /categorias-producto/1` → 400 «La categoría 'Soportes Fijos' tiene 6 productos activos; muévelos o dalos de baja primero» y sigue activa; categoría de prueba con producto → 400; con solo un producto inactivo y vacía → 204 y luego 404 |
+| CA-05-10 | OK | `/v3/api-docs`: «Productos» 5 operaciones, «Categorías de producto» 5; parámetro `categoria` con descripción y ejemplo; GET con 200/400/404/500; los errores de ambos grupos con ejemplo propio |
+| CA-05-11 | OK | `psql`: borradas 1 fila de `productos` y 3 de `categoria_producto` (`ZZ-prueba-…`); quedan 17 productos y 6 categorías, 0 filas `ZZ` |
 | CA-05-12 | | |
 | CA-05-13 | | |
 
