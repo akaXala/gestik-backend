@@ -7,20 +7,20 @@ import java.util.List;
 
 /**
  * Cuerpo de todas las respuestas de error de la API. {@code errores} nunca es nulo.
+ * Los ejemplos de Swagger los pone {@code EjemplosErrorCustomizer}, según el código de cada respuesta.
  */
 @Schema(description = "Respuesta de error uniforme de la API")
 public record ErrorResponse(
-        @Schema(description = "Momento en que ocurrió el error", example = "2026-12-02T10:15:30")
+        @Schema(description = "Momento en que ocurrió el error")
         LocalDateTime fecha,
-        @Schema(description = "Código HTTP", example = "404")
+        @Schema(description = "Código HTTP")
         int estatus,
-        @Schema(description = "Tipo de error", example = "Not Found")
+        @Schema(description = "Tipo de error")
         String error,
-        @Schema(description = "Descripción del error", example = "El cliente 5 no existe")
+        @Schema(description = "Descripción del error")
         String mensaje,
-        @Schema(description = "Detalle por campo cuando falla la validación",
-                example = "[\"El campo telefono debe tener 10 dígitos\"]")
+        @Schema(description = "Detalle por campo cuando falla la validación")
         List<String> errores,
-        @Schema(description = "Ruta que se invocó", example = "/api/v1/gestik/clientes/5")
+        @Schema(description = "Ruta que se invocó")
         String ruta) {
 }
