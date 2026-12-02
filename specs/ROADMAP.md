@@ -11,7 +11,7 @@
 | 03 | correo | `EmailService` SMTP, plantillas, eventos `@Async`, `POST /notificaciones/prueba`; validar puerto 2525 desde Render | Correo 10 | Completo | `spec/03-correo` | Verificada |
 | 04 | catalogos | CRUD de sucursales, métodos de pago, medios de contacto, estatus de pago, disponibilidades y roles | CRUD | ⚡ | `spec/04-catalogos` | Verificada |
 | 05 | productos | CRUD de categorías y productos, filtro `?categoria=` | CRUD | ⚡ | `spec/05-productos` | Verificada |
-| 06 | clientes | CRUD de clientes y direcciones anidadas, búsqueda `?telefono=` | CRUD | Completo | `spec/06-clientes` | — |
+| 06 | [clientes](06-clientes/spec.md) | CRUD de clientes y direcciones anidadas, búsqueda `?telefono=` | CRUD | Completo | `spec/06-clientes` | Borrador |
 | 07 | personal | CRUD de empleados y usuarios (BCrypt, el hash nunca se expone) | CRUD | Completo | `spec/07-personal` | — |
 | 08 | ordenes-servicio | CRUD de la orden con pantallas, materiales y soportes; `PUT /{id}/tecnicos`; eventos de correo | CRUD, Correo | Completo | `spec/08-ordenes-servicio` | — |
 | 09 | entregas | CRUD del formato de entrega con detalle, IVA y total, reglas por tipo, evento de correo | CRUD, Correo | Completo | `spec/09-entregas` | — |
