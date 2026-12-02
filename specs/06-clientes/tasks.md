@@ -2,7 +2,7 @@
 
 Un commit por tarea; antes de cada commit, `./mvnw -q verify`. Sin `Co-Authored-By`. Rama `spec/06-clientes`.
 
-- [ ] T01 Entidades `Cliente` y `Direccion`, sus repositorios y los dos `@MockitoBean` (RF-06-03) → `feat(cliente): entidades y repositorios de clientes y direcciones [spec-06]`
+- [x] T01 Entidades `Cliente` y `Direccion`, sus repositorios y los dos `@MockitoBean` (RF-06-03) → `feat(cliente): entidades y repositorios de clientes y direcciones [spec-06]`
 - [ ] T02 CRUD de clientes con búsqueda `?telefono=`, normalización, validaciones y Swagger (RF-06-01, RF-06-04…09, RN-06-04…07) → `feat(cliente): CRUD de clientes con búsqueda por teléfono [spec-06]`
 - [ ] T03 CRUD de direcciones anidadas, validaciones y Swagger (RF-06-02, RF-06-05…09, RN-06-01…04) → `feat(cliente): CRUD de direcciones anidadas del cliente [spec-06]`
 - [ ] T04 Verificar CA-06-01…10 en local, limpiar las filas `ZZ-prueba-…` y registrar resultados
