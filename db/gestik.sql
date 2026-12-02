@@ -433,16 +433,17 @@ INSERT INTO productos (nombre, precio, id_categoria) VALUES
 	('INST. LED 60" a 75"', 1000.00, 6)
 	;
 
+-- Contraseñas: hashes BCrypt (costo 10). La contraseña de prueba está en docs/ACCESOS.md.
 INSERT INTO usuarios (nombre_usuario, password_hash, id_rol) VALUES
     -- Sucursal Texcoco
-    ('jperezp',     '1234abc', 2),
-    ('amartinezh',  '1234abc', 3), 
-    ('rhernandezg', '1234abc', 1), 
-    
+    ('jperezp',     '$2b$10$3QeawXBktXWd7rh4u.6/ke5BVz4DgqqA2ImOxS8tHxfHN9/AaLj2O', 2),
+    ('amartinezh',  '$2b$10$T3h.qRkpezT/Y477Q3FknePa6xogsomxdLW2RRT0S0cUbnk9YRcOC', 3),
+    ('rhernandezg', '$2b$10$NsEZzMmtnrtBdKFrS1r3ku037rY5Dx8T0CKBL9I0FoZXwrpq6C2R2', 1),
+
     -- Sucursal Plutarco
-    ('mlopezg',     '1234abc', 3),
-    ('lramirezs',   '1234abc', 2), 
-    ('sfloresm',    '1234abc', 2); 
+    ('mlopezg',     '$2b$10$111eVNEiywYtxtROyzXmYO1fAl42ivDUVUI..ny2i6Q2MzZYBc85a', 3),
+    ('lramirezs',   '$2b$10$mII3.IqYBpAEzCpv5kvW7.9.83hXyHrG7YPbt4yrnzgTFnclIB2HC', 2),
+    ('sfloresm',    '$2b$10$J3K5sdJ/edK8vJ2.L8mfTOSNEiR/nsCOp.J5iH5yhgOncJN2e8FZi', 2);
 
 INSERT INTO empleados (nombre, activo_empleado, id_sucursal, id_usuario) VALUES
     -- Sucursal Texcoco (id_sucursal = 1)
