@@ -1,5 +1,5 @@
 # Spec 03 — Correo (SMTP, HTML, asíncrono y por eventos)
-**Estado:** Borrador · **Rúbrica:** Correo SMTP automático (10), Swagger UI (10, endpoint propio), Despliegue (15, se prueba en Render) · **Depende de:** Spec 02 (app desplegada en Render)
+**Estado:** Aprobada · **Rúbrica:** Correo SMTP automático (10), Swagger UI (10, endpoint propio), Despliegue (15, se prueba en Render) · **Depende de:** Spec 02 (app desplegada en Render)
 
 ## Objetivo
 Dejar listo el envío de correos HTML por SMTP (Brevo, puerto 2525) como un servicio reutilizable, **desacoplado por eventos y asíncrono**, para que las specs 08 y 09 solo tengan que publicar un evento. Se entrega con un endpoint de prueba (`POST /notificaciones/prueba`) con el que el equipo y el profesor comprueban que el correo funciona, primero en local y después en la URL pública de Render. Esta spec **no** crea los correos de órdenes ni de entregas: esos eventos llegan con sus specs.
@@ -70,6 +70,6 @@ Respuesta `202 Accepted` (no `201`): no se crea ningún recurso y el envío ocur
 - **S3 — Resultado del envío.** Como es asíncrono, un 202 **no garantiza** que el correo salió. La confirmación es la bandeja y el log (`INFO` al enviar, `WARN` si falla). Es el costo de cumplir RN-03-01 y RN-03-02.
 - **S4 — Eventos futuros.** Solo se crea `NotificacionPruebaEvent`. Los demás eventos nacen en las specs 08 y 09, con sus datos reales (folio, total, dirección); crearlos ahora serían clases sin uso.
 - **S5 — Sin dependencias nuevas.** `spring-boot-starter-mail` ya está en el `pom.xml`. La plantilla se llena con un reemplazo de texto simple, no con Thymeleaf.
-- **S6 — Pruebas.** Se agregan 3 pruebas pequeñas (CLAUDE.md §2.5 pide preguntar los extras): el servicio traga `MailException`; el HTML escapa el texto; el endpoint devuelve 400 con datos inválidos y 202 con datos válidos (con `EmailService` simulado). **Pendiente de tu visto bueno.**
+- **S6 — Pruebas.** Se agregan 3 pruebas pequeñas (CLAUDE.md §2.5 pide preguntar los extras): el servicio traga `MailException`; el HTML escapa el texto; el endpoint devuelve 400 con datos inválidos y 202 con datos válidos (con `EmailService` simulado). Aprobado por el usuario.
 - **S7 — Endpoint abierto.** Hasta que exista la spec 11, cualquiera con la URL puede pedir correos de prueba a cualquier destinatario, hasta el límite diario del plan gratuito de Brevo. Se mitiga con el tope de largo del texto y la plantilla fija que rotula el correo como «mensaje de prueba». Riesgo aceptado para el avance; conviene avisarle al profesor o proteger el endpoint después.
 - **S8 — Credenciales de Brevo.** Ya existen en el `.env` local y en `application-local.properties`. Hay que verificar en Brevo que `MAIL_FROM` sea un remitente validado; si no lo es, el envío falla con `WARN`.
