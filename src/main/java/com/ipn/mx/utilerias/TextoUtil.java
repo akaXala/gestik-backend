@@ -10,4 +10,9 @@ public final class TextoUtil {
     public static String limpiar(String texto) {
         return texto == null ? null : texto.strip();
     }
+
+    /** Igual que {@link #limpiar}, para campos opcionales: un texto en blanco se convierte en {@code null}. */
+    public static String limpiarOpcional(String texto) {
+        return texto == null || texto.isBlank() ? null : texto.strip();
+    }
 }
