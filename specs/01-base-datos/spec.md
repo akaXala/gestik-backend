@@ -1,5 +1,5 @@
 # Spec 01 — Base de datos
-**Estado:** Aprobada · **Rúbrica:** BD en la nube con DDL y DML (10), Script SQL entregable (5) · **Depende de:** — (es la base de todas las demás)
+**Estado:** Implementada · **Rúbrica:** BD en la nube con DDL y DML (10), Script SQL entregable (5) · **Depende de:** — (es la base de todas las demás)
 
 ## Objetivo
 Dejar `db/gestik.sql` como la única fuente de verdad del esquema: 20 tablas, triggers y datos de prueba coherentes. El script debe ejecutarse completo en YugabyteDB Aeon (YSQL, PostgreSQL 15) y el profesor debe poder consultarlo con un rol de solo lectura. Esta spec no escribe nada de Java.
