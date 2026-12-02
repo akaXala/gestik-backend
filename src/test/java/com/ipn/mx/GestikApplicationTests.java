@@ -1,6 +1,7 @@
 package com.ipn.mx;
 
 import com.ipn.mx.catalogo.sucursal.repository.SucursalRepository;
+import com.ipn.mx.catalogo.metodopago.repository.MetodoPagoRepository;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -13,7 +14,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
  */
 @SpringBootTest
 @ActiveProfiles("test")
-@MockitoBean(types = {EntityManager.class, SucursalRepository.class})
+@MockitoBean(types = {EntityManager.class, SucursalRepository.class, MetodoPagoRepository.class})
 class GestikApplicationTests {
 
     @Test
