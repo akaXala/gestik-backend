@@ -138,7 +138,7 @@ Un commit por tarea; antes de cada commit, `./mvnw -q verify`. Sin `Co-Authored-
 - [x] T02 Métodos de pago → `feat(metodopago): CRUD de métodos de pago con borrado lógico [spec-04]`
 - [x] T03 Medios de contacto → `feat(mediocontacto): CRUD de medios de contacto con borrado lógico [spec-04]`
 - [x] T04 Estatus de pago, con borrado físico y 409 si está en uso (RF-04-06) → `feat(estatuspago): CRUD de estatus de pago [spec-04]`
-- [ ] T05 Disponibilidades de soporte, igual que T04 → `feat(disponibilidad): CRUD de disponibilidades de soporte [spec-04]`
+- [x] T05 Disponibilidades de soporte, igual que T04 → `feat(disponibilidad): CRUD de disponibilidades de soporte [spec-04]`
 - [ ] T06 Roles → `feat(rol): CRUD de roles con borrado lógico [spec-04]`
 - [ ] T07 Verificar CA-04-01…11 con `curl` en local contra la BD en la nube, limpiar las filas `ZZ-prueba-…` y registrar resultados abajo
 - [ ] T08 Verificación Docker (CA-04-12) → `docs(spec): verificación local y Docker de los catálogos [spec-04]`
