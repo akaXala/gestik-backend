@@ -241,6 +241,25 @@ CREATE TABLE formato_entrega_detalle (
 );
 
 -- ---------------------------------------------------------------------
+-- ARCHIVOS (comprobantes de una orden o de una entrega; en la BD porque
+-- el disco de Render es efímero)
+-- ---------------------------------------------------------------------
+CREATE TABLE archivos (
+    id_archivo      SERIAL PRIMARY KEY,
+    nombre_original VARCHAR(255) NOT NULL,
+    tipo_mime       VARCHAR(100) NOT NULL,
+    tamano_bytes    BIGINT       NOT NULL CHECK (tamano_bytes > 0),
+    hash_sha256     CHAR(64)     NOT NULL,
+    contenido       BYTEA        NOT NULL,
+    fecha_subida    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    id_orden        INT REFERENCES orden_servicio(id_orden)    ON DELETE CASCADE,
+    id_entrega      INT REFERENCES formato_entrega(id_entrega) ON DELETE CASCADE,
+    id_empleado     INT REFERENCES empleados(id_empleado),
+    activo_archivo  BOOLEAN NOT NULL DEFAULT TRUE,
+    CHECK ((id_orden IS NOT NULL) <> (id_entrega IS NOT NULL))   -- pertenece a una orden o a una entrega, no a ambas
+);
+
+-- ---------------------------------------------------------------------
 -- ÍNDICES
 -- ---------------------------------------------------------------------
 CREATE INDEX idx_direcciones_cliente  ON direcciones(id_cliente);
