@@ -1,5 +1,5 @@
 # Spec 04 ⚡ — Catálogos (CRUD)
-**Estado:** Borrador · **Modo:** rápido (spec, plan y tareas en este archivo, una sola aprobación) · **Rúbrica:** Lógica de negocio con CRUD de todas las entidades (15), Swagger UI (10) · **Depende de:** Specs 01 y 02
+**Estado:** Aprobada · **Modo:** rápido (spec, plan y tareas en este archivo, una sola aprobación) · **Rúbrica:** Lógica de negocio con CRUD de todas las entidades (15), Swagger UI (10) · **Depende de:** Specs 01 y 02
 
 # 1. Spec
 
@@ -77,7 +77,7 @@ Mismo patrón para los seis recursos (`{recurso}`):
 - Seguridad por rol (spec 11).
 
 ## Supuestos y preguntas abiertas
-- **S1 — Sin borrado lógico en dos catálogos.** `estatus_pago` y `disponibilidad_soporte` no tienen columna de activo y el esquema solo se cambia con permiso (CLAUDE.md §2.5). Se propone **no tocar la BD**: su `DELETE` borra la fila y la FK impide borrar las que están en uso (409). Alternativa: agregar `activo` a las dos tablas con un cambio al script y a la BD en la nube. **Pendiente de tu elección.**
+- **S1 — Sin borrado lógico en dos catálogos.** `estatus_pago` y `disponibilidad_soporte` no tienen columna de activo y el esquema solo se cambia con permiso (CLAUDE.md §2.5). Se propone **no tocar la BD**: su `DELETE` borra la fila y la FK impide borrar las que están en uso (409). Alternativa: agregar `activo` a las dos tablas con un cambio al script y a la BD en la nube. ****Decidido (usuario): sin tocar la BD, borrado físico con 409 si está en uso.**
 - **S2 — Dos DTO en sucursales.** El prefijo es obligatorio en la BD y no cambia nunca, así que `POST` lleva `CreateSucursalDTO {nombre, prefijoFolio}` y `PUT` lleva `UpdateSucursalDTO {nombre}`. Es la única excepción al DTO único `CreateOrUpdate…`.
 - **S3 — Los tres estatus de pago tienen significado.** El cálculo de anticipo (specs 08 y 09, y el DML del script) se basa en `Pagado`, `Anticipo` y `Sin pagar`. Renombrarlos o borrarlos desde la API puede romper esa lógica. No se bloquea (el pedido es CRUD completo); se advierte en la descripción de Swagger.
 - **S4 — Filas de prueba.** Las pruebas de verificación hacen `INSERT`, `UPDATE` y `DELETE` reales en la BD en la nube con nombres `ZZ-prueba-…`. Para dejar la BD limpia, los registros que quedan inactivos se eliminan al final con un `DELETE` por ese prefijo de nombre. **Tu aprobación cubre esas escrituras y esa limpieza.**
