@@ -1,5 +1,5 @@
 # Spec 06 — Clientes y direcciones (CRUD)
-**Estado:** En implementación · **Rúbrica:** Lógica de negocio con CRUD de todas las entidades (15), Swagger UI (10) · **Depende de:** Specs 01, 02 y 05 (mismo patrón de capas)
+**Estado:** Implementada · **Rúbrica:** Lógica de negocio con CRUD de todas las entidades (15), Swagger UI (10) · **Depende de:** Specs 01, 02 y 05 (mismo patrón de capas)
 
 ## Objetivo
 Registrar a los clientes y sus direcciones, y localizarlos por teléfono. Las órdenes de servicio y las entregas (specs 08 y 09) toman de aquí al cliente, el domicilio y el correo al que se notifica.
