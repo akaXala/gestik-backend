@@ -8,7 +8,7 @@
 |---|---|---|---|---|---|---|
 | 01 | [base-datos](01-base-datos/spec.md) | Ajustes a `db/gestik.sql`, ejecución en Yugabyte, triggers y rol `profesor` | BD 10, SQL 5 | Completo | `spec/01-base-datos` | Verificada |
 | 02 | [fundacion](02-fundacion/spec.md) | Proyecto base, `utilerias`, OpenAPI, perfiles, Dockerfile, deploy en Render con `/actuator/health` | Deploy 15 | Completo | `spec/02-fundacion` | Verificada |
-| 03 | correo | `EmailService` SMTP, plantillas, eventos `@Async`, `POST /notificaciones/prueba`; validar puerto 2525 desde Render | Correo 10 | Completo | `spec/03-correo` | Aprobada |
+| 03 | correo | `EmailService` SMTP, plantillas, eventos `@Async`, `POST /notificaciones/prueba`; validar puerto 2525 desde Render | Correo 10 | Completo | `spec/03-correo` | Verificada |
 | 04 | catalogos | CRUD de sucursales, métodos de pago, medios de contacto, estatus de pago, disponibilidades y roles | CRUD | ⚡ | `spec/04-catalogos` | — |
 | 05 | productos | CRUD de categorías y productos, filtro `?categoria=` | CRUD | ⚡ | `spec/05-productos` | — |
 | 06 | clientes | CRUD de clientes y direcciones anidadas, búsqueda `?telefono=` | CRUD | Completo | `spec/06-clientes` | — |

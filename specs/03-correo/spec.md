@@ -1,5 +1,5 @@
 # Spec 03 — Correo (SMTP, HTML, asíncrono y por eventos)
-**Estado:** Aprobada · **Rúbrica:** Correo SMTP automático (10), Swagger UI (10, endpoint propio), Despliegue (15, se prueba en Render) · **Depende de:** Spec 02 (app desplegada en Render)
+**Estado:** Verificada · **Rúbrica:** Correo SMTP automático (10), Swagger UI (10, endpoint propio), Despliegue (15, se prueba en Render) · **Depende de:** Spec 02 (app desplegada en Render)
 
 ## Objetivo
 Dejar listo el envío de correos HTML por SMTP (Brevo, puerto 2525) como un servicio reutilizable, **desacoplado por eventos y asíncrono**, para que las specs 08 y 09 solo tengan que publicar un evento. Se entrega con un endpoint de prueba (`POST /notificaciones/prueba`) con el que el equipo y el profesor comprueban que el correo funciona, primero en local y después en la URL pública de Render. Esta spec **no** crea los correos de órdenes ni de entregas: esos eventos llegan con sus specs.

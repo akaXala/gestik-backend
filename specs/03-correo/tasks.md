@@ -10,8 +10,8 @@ Un commit por tarea; antes de cada commit, `./mvnw -q compile` (o `verify` si la
 - [x] T06 Verificación local automática: CA-03-01, 02, 04, 06, 07, 08 y 09 y registrar resultados
 - [x] T07 🧑 Probar desde tu IDE con tu correo: CA-03-03 y CA-03-05; registrar resultados
 - [x] T08 Verificación Docker: CA-03-10 (solo después de que T07 funcione)
-- [ ] T09 🧑 Cargar las 5 variables `MAIL_*` en el panel de Render (RF-03-12); **pedir aprobación** y hacer merge de `spec/03-correo` a `main` + `git push`, y borrar la rama
-- [ ] T10 Verificar CA-03-11 y CA-03-12 en la URL pública, registrar resultados, estado `Verificada` y actualizar `ROADMAP.md` → `docs(spec): verificación del correo en Render [spec-03]`
+- [x] T09 🧑 Cargar las 5 variables `MAIL_*` en el panel de Render (RF-03-12); **pedir aprobación** y hacer merge de `spec/03-correo` a `main` + `git push`, y borrar la rama
+- [x] T10 Verificar CA-03-11 y CA-03-12 en la URL pública, registrar resultados, estado `Verificada` y actualizar `ROADMAP.md` → `docs(spec): verificación del correo en Render [spec-03]`
 
 ## Resultado de la verificación
 | CA | Resultado | Evidencia (comando / respuesta) |
@@ -27,8 +27,8 @@ Un commit por tarea; antes de cada commit, `./mvnw -q compile` (o `verify` si la
 | CA-03-08 | OK | `/v3/api-docs`: tag `Notificaciones`, resumen «Enviar un correo de prueba», respuestas `202`, `400`, `500`; el esquema `NotificacionPruebaDTO` trae un ejemplo en cada campo |
 | CA-03-09 | OK (por patrones) | `git grep` de `xsmtpsib`, `xkeysib`, `smtp-relay.*`, `spring.mail.password=<valor>` y `MAIL_PASSWORD=<valor>` fuera de `specs/`: solo `.env.example` (vacío) y `application-test.properties` (valores ficticios); `application.properties` solo usa `${…}`; `.env` y `application-local.properties` están ignorados y no versionados; 0 coincidencias en los 3 logs de las corridas. No se compararon los valores reales de `.env` contra el repo |
 | CA-03-10 | OK | `docker build -t gestik .` (BUILD_EXIT=0) y `docker run --env-file .env -p 8081:8080 gestik` → health `UP`, `HikariPool-1 - Start completed`, `/v3/api-docs` lista `/api/v1/gestik/notificaciones/prueba`; `POST` → 202 y el correo llegó. Los nombres `MAIL_*` bastan, que es lo que usa Render |
-| CA-03-11 | | |
-| CA-03-12 | | |
+| CA-03-11 | OK | Tras el merge (`0d87be9`) Render desplegó en ~110 s: `/actuator/health` 200 `UP` y `/v3/api-docs` lista `/api/v1/gestik/notificaciones/prueba`. El usuario hizo el `POST` en `https://gestik-backend.onrender.com` con su correo: 202 y el correo llegó a la bandeja. El puerto 2525 sale desde Render |
+| CA-03-12 | OK (confirmado por el usuario) | El usuario confirmó que todo funcionó en Render, sin avisar de ningún `WARN` de conexión o autenticación. Claude no revisó el log de Render de ese envío; las marcas `-06:00` y la ausencia de credenciales ya se comprobaron en la spec 02 y el código no registra más que el destinatario enmascarado |
 
 ## Observaciones
 - **IP Allow List de Aeon:** al arrancar el perfil `local` completo, la conexión a la BD falla (`The connection attempt failed`), porque la allow list solo conserva las IPs de Render. Para probar desde tu IDE hay que agregar tu IP pública actual a la lista (Aeon → Network Access). Las pruebas de T06 se hicieron excluyendo las autoconfiguraciones de BD (`--spring.autoconfigure.exclude=…`), porque el correo no depende de la BD.
@@ -36,3 +36,5 @@ Un commit por tarea; antes de cada commit, `./mvnw -q compile` (o `verify` si la
 - El `NotificacionPruebaDTO` se adelantó de T05 a T04 porque lo usa el servicio.
 - **Docker:** el primer `docker build` falló en `dependency:go-offline` (`repo.maven.apache.org failed to respond`, red) y por error se probó la imagen vieja de la spec 02 (el endpoint daba 404). Se repitió el build y se comprobó la fecha de la imagen y `BUILD_EXIT=0` antes de probar. Si Render falla en ese mismo paso, es un fallo de red; se reintenta el deploy.
 - El contenedor usó el puerto 8081 porque el 8080 lo ocupaba la app del IDE.
+- **Render:** las 5 variables `MAIL_*` se cargaron en el panel antes del merge; el deploy arrancó a la primera. Primer envío tras dormir: ~1,5 min por el arranque en frío (anotar en README y `docs/ACCESOS.md`).
+- **Pendiente para las specs 08 y 09:** agregar sus eventos (`OrdenServicioCreadaEvent`, `TecnicosAsignadosEvent`, `EntregaCreadaEvent`) y sus métodos en `NotificacionListener`, y quitar de `base.html` el pie «Mensaje de prueba…» o hacerlo parametrizable.
