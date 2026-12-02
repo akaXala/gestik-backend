@@ -140,26 +140,30 @@ Un commit por tarea; antes de cada commit, `./mvnw -q verify`. Sin `Co-Authored-
 - [x] T04 Estatus de pago, con borrado físico y 409 si está en uso (RF-04-06) → `feat(estatuspago): CRUD de estatus de pago [spec-04]`
 - [x] T05 Disponibilidades de soporte, igual que T04 → `feat(disponibilidad): CRUD de disponibilidades de soporte [spec-04]`
 - [x] T06 Roles → `feat(rol): CRUD de roles con borrado lógico [spec-04]`
-- [ ] T07 Verificar CA-04-01…11 con `curl` en local contra la BD en la nube, limpiar las filas `ZZ-prueba-…` y registrar resultados abajo
-- [ ] T08 Verificación Docker (CA-04-12) → `docs(spec): verificación local y Docker de los catálogos [spec-04]`
+- [x] T07 Verificar CA-04-01…11 con `curl` en local contra la BD en la nube, limpiar las filas `ZZ-prueba-…` y registrar resultados abajo
+- [x] T08 Verificación Docker (CA-04-12) → `docs(spec): verificación local y Docker de los catálogos [spec-04]`
 - [ ] T09 Push de la rama y Pull Request a `main`; **pedir confirmación** antes de mergear (Render despliega desde `main`); borrar la rama
 - [ ] T10 Verificar CA-04-13 en la URL pública, estado `Verificada` y actualizar `ROADMAP.md` (rama corta + PR) → `docs(spec): verificación de los catálogos en Render [spec-04]`
 
 ## Resultado de la verificación
 | CA | Resultado | Evidencia (comando / respuesta) |
 |---|---|---|
-| CA-04-01 | | |
-| CA-04-02 | | |
-| CA-04-03 | | |
-| CA-04-04 | | |
-| CA-04-05 | | |
-| CA-04-06 | | |
-| CA-04-07 | | |
-| CA-04-08 | | |
-| CA-04-09 | | |
-| CA-04-10 | | |
-| CA-04-11 | | |
-| CA-04-12 | | |
+| CA-04-01 | OK | `./mvnw -q verify` sin variables ni BD → exit 0; 18 pruebas siguen pasando (el contexto simula `EntityManager` y los 6 repositorios) |
+| CA-04-02 | OK | `GET` de los 6 recursos → 200 con 2 sucursales (`TX` folioUltimo 4, `PL` 2), 4 métodos de pago, 4 medios de contacto, 3 estatus de pago, 3 disponibilidades y 3 roles |
+| CA-04-03 | OK | `GET /sucursales/1` → 200; `/sucursales/9999` → 404 «La sucursal 9999 no existe»; `/roles/9999` → 404 «El rol 9999 no existe»; `/sucursales/abc` → 400 «El parámetro 'id' tiene un valor inválido» |
+| CA-04-04 | OK | `POST` de los 6 recursos con `ZZ-prueba-…` → 201 `{"mensaje":"Sucursal creada correctamente","datos":{"idSucursal":101,…,"folioUltimo":0}}`; los ids empiezan en 101 por el bloque de la secuencia de Yugabyte; las filas aparecen en el listado |
+| CA-04-05 | OK | `400` con `errores`: «El campo nombre no puede estar vacío», «El campo prefijoFolio debe tener exactamente 2 letras mayúsculas» (con `zz` y con `ABC`), «El campo nombre no puede tener más de 120 caracteres», «El campo tipo no puede estar vacío» (solo espacios), «El campo nombre no puede tener más de 30 caracteres» (estatus de pago); JSON mal formado → 400 |
+| CA-04-06 | OK | Nombre repetido en sucursales, métodos de pago y roles → `409` con `error: "ERROR: duplicate key value violates unique constraint \"sucursales_nombre_key\""`, una sola línea; prefijo repetido → `409` por `sucursales_prefijo_folio_key` |
+| CA-04-07 | OK | `PUT /sucursales/101` → 200 y `GET` muestra el cambio; id 9999 → 404; nombre de otra sucursal → 409; rol con espacios `"  ZZ-prueba-rol-2  "` → guardado sin espacios; estatus de pago con el nombre `Pagado` → 409; método de pago vacío → 400. SQL real del `UPDATE` (con `show-sql`): `update sucursales set activo_sucursal=?,nombre=? where id_sucursal=?` → no incluye `folio_ultimo` ni `prefijo_folio`; TX y PL conservan folioUltimo 4 y 2 al final |
+| CA-04-08 | OK | Sucursales, métodos de pago, medios de contacto y roles: `DELETE` → 204, `GET` posterior → 404, `DELETE` repetido → 404, 0 filas `ZZ-prueba` en el listado |
+| CA-04-09 | OK | Estatus de pago y disponibilidad de prueba sin uso: `DELETE` → 204 y `GET` → 404. En uso: `DELETE /estatus-pago/1` → 409 (`orden_servicio_id_estatus_pago_fkey`), `DELETE /disponibilidades/1` → 409 (`orden_servicio_id_disponibilidad_fkey`); ambas filas siguen con `GET` 200 |
+| CA-04-10 | OK | `/v3/api-docs`: 6 etiquetas de catálogo con 5 operaciones cada una (+1 de Notificaciones = 31), todas con resumen y respuestas (p. ej. estatus de pago `DELETE`: 204, 400, 404, 409, 500); `CreateSucursalDTO` trae ejemplos, `maxLength` y `pattern`. `grep` en controllers: ninguno importa repositorio ni entidad; 0 `try`, `@Data`, `@Autowired`, `System.out` ni `TODO` en `catalogo/` |
+| CA-04-11 | OK | Tras las pruebas quedaban 4 filas `ZZ-prueba-…` inactivas (sucursal, método de pago, medio de contacto, rol, todas id 101). Se listaron y se borraron con `DELETE … WHERE nombre LIKE 'ZZ-prueba-%' AND activo = FALSE` en una transacción. Conteos finales: 2, 4, 4, 3, 3, 3; folios TX=4 y PL=2 sin cambio |
+| CA-04-12 | OK | `docker build -t gestik .` (BUILD_EXIT=0, imagen creada 17:16 UTC, comprobada) y `docker run --env-file .env -p 8081:8080 gestik` → health `UP`, `GET /api/v1/gestik/sucursales` → 200 con las 2 sucursales, `/v3/api-docs` con 13 rutas, 0 `ERROR` en el log |
 | CA-04-13 | | |
 
 ## Observaciones
+- **Boot 4 y `EntityManager`:** `SucursalServiceImpl` recibe el `EntityManager` por constructor (para `refresh` tras el insert y leer `folio_ultimo`). Funciona en la app real; en el perfil `test` (sin JPA) se simula con `@MockitoBean`.
+- **409 y nombres internos:** el `error` del 409 es la primera línea del driver, que incluye el nombre de la restricción o de la FK (por ejemplo `orden_servicio_id_estatus_pago_fkey`). No trae datos de filas, pero sí nombres del esquema. Es el diseño de la spec 02.
+- **Ejemplos de Swagger:** los ejemplos válidos crean filas reales al probarlos en la URL pública (por ejemplo la sucursal `ZZ`); una segunda ejecución da 409 por nombre repetido.
+- **Generación:** los seis módulos salieron de una plantilla para que fueran idénticos; el código es el de cada commit, sin dependencia del generador.
