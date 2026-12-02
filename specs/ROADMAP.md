@@ -1,0 +1,24 @@
+# ROADMAP — GESTIK Backend
+
+> Lo mantiene Claude. Estados: `Borrador` → `Aprobada` → `En implementación` → `Implementada` → `Verificada`.
+> ⚡ = modo rápido (spec, plan y tareas en un solo `spec.md`, una sola aprobación).
+> **Entrega:** viernes 4 de diciembre de 2026, 18:00 (código congelado al mediodía).
+
+| ID | Spec | Contenido | Rúbrica | Modo | Rama | Estado |
+|---|---|---|---|---|---|---|
+| 01 | [base-datos](01-base-datos/spec.md) | Ajustes a `db/gestik.sql`, ejecución en Yugabyte, triggers y rol `profesor` | BD 10, SQL 5 | Completo | `spec/01-base-datos` | Aprobada (plan y tareas en revisión) |
+| 02 | fundacion | Proyecto base, `utilerias`, OpenAPI, perfiles, Dockerfile, deploy en Render con `/actuator/health` | Deploy 15 | Completo | `spec/02-fundacion` | — |
+| 03 | correo | `EmailService` SMTP, plantillas, eventos `@Async`, `POST /notificaciones/prueba`; validar puerto 2525 desde Render | Correo 10 | Completo | `spec/03-correo` | — |
+| 04 | catalogos | CRUD de sucursales, métodos de pago, medios de contacto, estatus de pago, disponibilidades y roles | CRUD | ⚡ | `spec/04-catalogos` | — |
+| 05 | productos | CRUD de categorías y productos, filtro `?categoria=` | CRUD | ⚡ | `spec/05-productos` | — |
+| 06 | clientes | CRUD de clientes y direcciones anidadas, búsqueda `?telefono=` | CRUD | Completo | `spec/06-clientes` | — |
+| 07 | personal | CRUD de empleados y usuarios (BCrypt, el hash nunca se expone) | CRUD | Completo | `spec/07-personal` | — |
+| 08 | ordenes-servicio | CRUD de la orden con pantallas, materiales y soportes; `PUT /{id}/tecnicos`; eventos de correo | CRUD, Correo | Completo | `spec/08-ordenes-servicio` | — |
+| 09 | entregas | CRUD del formato de entrega con detalle, IVA y total, reglas por tipo, evento de correo | CRUD, Correo | Completo | `spec/09-entregas` | — |
+| 10 | archivos | Subida multipart, magic bytes, SHA-256, `BYTEA`, descarga y listado | Archivos 10 | Completo | `spec/10-archivos` | — |
+| 11 | seguridad | **Preguntar antes.** HTTP Basic + BCrypt + roles + `/auth/me` | Extra | Completo | `spec/11-seguridad` | — |
+| 12 | cierre | README, `docs/ACCESOS.md`, Swagger completo, limpieza y tag `v2.0-segundo-avance` | Código y accesos 10, Calidad 5 | Completo | `spec/12-cierre` | — |
+
+## Notas
+- Prioridad: primero lo que da puntos de rúbrica; los extras solo con aprobación explícita (CLAUDE.md §2.5).
+- Las tablas hijas no tienen controller propio: se manejan por su padre.
