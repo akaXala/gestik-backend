@@ -1,0 +1,12 @@
+# Nada de secretos ni de archivos locales dentro del contexto de build
+.env
+.env.*
+**/application-local.properties
+
+.git
+.idea
+target
+specs
+docs
+db
+*.md
