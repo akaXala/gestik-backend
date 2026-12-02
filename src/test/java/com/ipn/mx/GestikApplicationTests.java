@@ -6,6 +6,8 @@ import com.ipn.mx.catalogo.mediocontacto.repository.MedioContactoRepository;
 import com.ipn.mx.catalogo.metodopago.repository.MetodoPagoRepository;
 import com.ipn.mx.catalogo.rol.repository.RolRepository;
 import com.ipn.mx.catalogo.sucursal.repository.SucursalRepository;
+import com.ipn.mx.producto.repository.CategoriaProductoRepository;
+import com.ipn.mx.producto.repository.ProductoRepository;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -25,7 +27,9 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
         MedioContactoRepository.class,
         EstatusPagoRepository.class,
         DisponibilidadRepository.class,
-        RolRepository.class
+        RolRepository.class,
+        CategoriaProductoRepository.class,
+        ProductoRepository.class
 })
 class GestikApplicationTests {
 
