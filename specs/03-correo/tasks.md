@@ -4,7 +4,7 @@ Un commit por tarea; antes de cada commit, `./mvnw -q compile` (o `verify` si la
 
 - [x] T01 Propiedades de correo y de pool de tareas en `application.properties`, valores ficticios en `application-test.properties` y `AsyncConfig` (RF-03-05, RF-03-09, RF-03-10) → `chore(config): propiedades SMTP por variables de entorno y soporte asíncrono [spec-03]`
 - [x] T02 `CorreoUtil`, `EmailService` y `EmailServiceImpl` con captura de fallos, más `EmailServiceImplTest` (RF-03-01, RF-03-02, RN-03-01, RN-03-03) → `feat(utilerias): servicio de correo HTML que no propaga fallos [spec-03]`
-- [ ] T03 Plantilla `templates/correo/base.html` y `PlantillaCorreo` con escape de HTML, más `PlantillaCorreoTest` (RF-03-03, RN-03-05) → `feat(notificacion): plantilla HTML base de correo con texto escapado [spec-03]`
+- [x] T03 Plantilla `templates/correo/base.html` y `PlantillaCorreo` con escape de HTML, más `PlantillaCorreoTest` (RF-03-03, RN-03-05) → `feat(notificacion): plantilla HTML base de correo con texto escapado [spec-03]`
 - [ ] T04 `NotificacionPruebaEvent`, `NotificacionListener`, `NotificacionService` y su implementación (RF-03-04, RF-03-06, RF-03-11, RN-03-02) → `feat(notificacion): envío de correo asíncrono disparado por evento [spec-03]`
 - [ ] T05 `NotificacionPruebaDTO` y `NotificacionController` con Swagger, más `NotificacionControllerTest` (RF-03-06, RF-03-07, RF-03-08) → `feat(notificacion): endpoint POST /notificaciones/prueba documentado [spec-03]`
 - [ ] T06 Verificación local automática: CA-03-01, 02, 04, 06, 07, 08 y 09 y registrar resultados
