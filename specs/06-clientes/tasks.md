@@ -8,7 +8,7 @@ Un commit por tarea; antes de cada commit, `./mvnw -q verify`. Sin `Co-Authored-
 - [x] T04 Verificar CA-06-01…10 en local, limpiar las filas `ZZ-prueba-…` y registrar resultados
 - [x] T05 Verificación Docker (CA-06-11) → `docs(spec): verificación local y Docker de los clientes [spec-06]`
 - [x] T06 Push de la rama y Pull Request a `main`; **pedir confirmación** antes de mergear (Render despliega desde `main`)
-- [ ] T07 Verificar CA-06-12 en la URL pública, estado `Verificada` y actualizar `ROADMAP.md` (rama corta + PR) → `docs(spec): verificación de los clientes en Render [spec-06]`
+- [x] T07 Verificar CA-06-12 en la URL pública, estado `Verificada` y actualizar `ROADMAP.md` (rama corta + PR) → `docs(spec): verificación de los clientes en Render [spec-06]`
 
 ## Resultado de la verificación
 | CA | Resultado | Evidencia (comando / respuesta) |
@@ -24,5 +24,6 @@ Un commit por tarea; antes de cada commit, `./mvnw -q verify`. Sin `Co-Authored-
 | CA-06-09 | OK | `/v3/api-docs`: «Clientes» y «Direcciones» con 5 operaciones, errores y DTOs de entrada con ejemplo; los ejemplos de los cuerpos crean registros (con prefijo `ZZ-prueba-`). Ningún controller importa `repository` ni `domain` |
 | CA-06-10 | OK | `psql`: borradas 3 direcciones y 2 clientes `ZZ-prueba-…`; quedan 3 clientes y 4 direcciones, 0 inactivos |
 | CA-06-11 | OK | `docker build` → exit 0; contenedor en :8081 con `.env`: health `UP` y `/clientes/1/direcciones` → las 2 direcciones |
+| CA-06-12 | OK | Render, tras el merge de #6 (auto-deploy en ~186 s): health `UP`; `?telefono=5512345678` → solo Carlos, `=123` → 400, `=0000000000` → `200 []`; dirección ajena → 404; ciclo `POST` (id 201) → `GET` 200 → `DELETE` 204 → `GET` 404; fila de prueba borrada con `psql` (quedan 3 clientes y 4 direcciones). Swagger: «Clientes» y «Direcciones» con 5 operaciones |
 
 Las pruebas de CA-06-02…09 fueron 81 comprobaciones automáticas por HTTP contra el perfil `local`, sin fallos; el log de la app no contiene teléfonos ni correos.
