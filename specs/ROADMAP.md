@@ -6,7 +6,7 @@
 
 | ID | Spec | Contenido | Rúbrica | Modo | Rama | Estado |
 |---|---|---|---|---|---|---|
-| 01 | [base-datos](01-base-datos/spec.md) | Ajustes a `db/gestik.sql`, ejecución en Yugabyte, triggers y rol `profesor` | BD 10, SQL 5 | Completo | `spec/01-base-datos` | Implementada (falta CA-01-15) |
+| 01 | [base-datos](01-base-datos/spec.md) | Ajustes a `db/gestik.sql`, ejecución en Yugabyte, triggers y rol `profesor` | BD 10, SQL 5 | Completo | `spec/01-base-datos` | Verificada |
 | 02 | fundacion | Proyecto base, `utilerias`, OpenAPI, perfiles, Dockerfile, deploy en Render con `/actuator/health` | Deploy 15 | Completo | `spec/02-fundacion` | — |
 | 03 | correo | `EmailService` SMTP, plantillas, eventos `@Async`, `POST /notificaciones/prueba`; validar puerto 2525 desde Render | Correo 10 | Completo | `spec/03-correo` | — |
 | 04 | catalogos | CRUD de sucursales, métodos de pago, medios de contacto, estatus de pago, disponibilidades y roles | CRUD | ⚡ | `spec/04-catalogos` | — |

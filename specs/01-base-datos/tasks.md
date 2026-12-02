@@ -10,9 +10,9 @@ Todas tocan solo `db/gestik.sql` salvo T11. Un commit por tarea.
 - [x] T06 DML: 3 órdenes de servicio con pantallas, materiales, soportes y técnicos, sin folios a mano (RN-01-05) → `feat(bd): datos de prueba de órdenes de servicio [spec-01]`
 - [x] T07 DML: 3 entregas (Domicilio, Envio, Sucursal) con detalle, y `UPDATE` finales de `iva`, `total` y `anticipo` (RN-01-03, RN-01-06, RN-01-08) → `feat(bd): datos de prueba de entregas y ajuste de montos [spec-01]`
 - [x] T08 Cabecera que exige `profesor_pwd` y rol `profesor` de solo lectura con `\gset` / `\if` (RF-01-07, RN-01-09) → `feat(bd): rol profesor de solo lectura con contraseña por variable [spec-01]`
-- [ ] ~~T09 Ensayo local en `postgres:15` (Docker)~~ **Omitida:** Docker Desktop no estaba corriendo. Se compensó inspeccionando la nube en solo lectura y ejecutando sobre una BD vacía (sin datos que perder).
+- [x] ~~T09 Ensayo local en `postgres:15` (Docker)~~ **Omitida** por acuerdo con el usuario: el script ya había corrido en la nube sin errores.
 - [x] T10 Inspección de solo lectura de `gestik` (0 tablas, `admin` con `CREATEROLE`) y ejecución del script en Yugabyte, exit 0 (RF-01-08, RF-01-09)
-- [ ] T11 Verificar CA-01-01…CA-01-16; **pendiente CA-01-15** (reejecución destructiva: falta confirmación del usuario); luego estado `Verificada`, `ROADMAP.md` y commit `docs(spec): verificación de la base de datos [spec-01]`
+- [x] T11 Verificar CA-01-01…CA-01-16, estado `Verificada` y `ROADMAP.md` → `docs(spec): verificación de la base de datos [spec-01]`
 
 ## Resultado de la verificación
 Contra YugabyteDB Aeon (`PostgreSQL 15.12-YB-2026.1.3.1`), usuario `admin`, BD `gestik`, 2026-12-01.
@@ -33,7 +33,7 @@ Contra YugabyteDB Aeon (`PostgreSQL 15.12-YB-2026.1.3.1`), usuario `admin`, BD `
 | CA-01-12 | OK | 6 usuarios con prefijo `$2b$10$` y largo 60; `bcrypt.checkpw('1234abc', hash)` = True para los 6 leídos de la nube |
 | CA-01-13 | OK | `profesor`: `SELECT` funciona; `INSERT`/`UPDATE`/`DELETE` → `permission denied for table …`; `CREATE TABLE` → `permission denied for schema public` |
 | CA-01-14 | OK | Ambos nulos y ambos informados → `violates check constraint "archivos_check"` |
-| CA-01-15 | **Pendiente** | Requiere confirmación del usuario (reejecutar el script borra y recrea todo en la nube) |
+| CA-01-15 | OK | Reejecución confirmada por el usuario: exit 0, sin `ERROR`; conteos idénticos antes y después (20 tablas, 3 clientes, 4 direcciones, 3 órdenes, 3 entregas, 6 folios `PL-0001, PL-0002, TX-0001…TX-0004`); `profesor` entra con la misma contraseña |
 | CA-01-16 | OK | `git grep` en `db/`: sin contraseñas ni credenciales (solo el nombre de la variable `profesor_pwd`). `1234abc` aparece solo en las specs, como contraseña de prueba documentada (S5) |
 | Extra | OK | Sin la variable, el script imprime el aviso y sale antes de los `DROP` (probado con las 13 primeras líneas contra la nube) |
 
