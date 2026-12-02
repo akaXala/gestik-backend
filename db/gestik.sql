@@ -1,3 +1,16 @@
+-- ---------------------------------------------------------------------
+-- GESTIK: esquema, triggers y datos de prueba (YugabyteDB / PostgreSQL 15)
+-- Uso (psql >= 13):
+--   psql "host=... port=5433 dbname=gestik user=... sslmode=require" \
+--        -v ON_ERROR_STOP=1 -v profesor_pwd=<contraseña del rol profesor> -f db/gestik.sql
+-- ATENCIÓN: borra y recrea todas las tablas.
+-- ---------------------------------------------------------------------
+\if :{?profesor_pwd}
+\else
+    \echo 'Falta la variable profesor_pwd (contraseña del rol profesor). Usa: psql ... -v profesor_pwd=<contraseña> -f db/gestik.sql'
+    \quit
+\endif
+
 DROP TABLE IF EXISTS archivos                  CASCADE;
 DROP TABLE IF EXISTS formato_entrega_detalle   CASCADE;
 DROP TABLE IF EXISTS formato_entrega           CASCADE;
@@ -594,3 +607,20 @@ SET anticipo = CASE id_estatus_pago
                    WHEN 2 THEN ROUND(total / 2, 2)
                    ELSE 0
                END;
+
+-- ---------------------------------------------------------------------
+-- ROL DE SOLO LECTURA PARA EL PROFESOR
+-- La contraseña llega por la variable de psql profesor_pwd (nunca va en el repo).
+-- Va al final porque al recrear las tablas se pierden los permisos anteriores.
+-- ---------------------------------------------------------------------
+SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'profesor') AS existe_profesor \gset
+\if :existe_profesor
+    ALTER ROLE profesor LOGIN PASSWORD :'profesor_pwd';
+\else
+    CREATE ROLE profesor LOGIN PASSWORD :'profesor_pwd';
+\endif
+
+SELECT current_database() AS bd_actual \gset
+GRANT CONNECT ON DATABASE :"bd_actual" TO profesor;
+GRANT USAGE   ON SCHEMA public TO profesor;
+GRANT SELECT  ON ALL TABLES IN SCHEMA public TO profesor;
