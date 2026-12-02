@@ -7,7 +7,7 @@ Un commit por tarea; antes de cada commit, `./mvnw -q verify`. Sin `Co-Authored-
 - [x] T03 CRUD de direcciones anidadas, validaciones y Swagger (RF-06-02, RF-06-05…09, RN-06-01…04) → `feat(cliente): CRUD de direcciones anidadas del cliente [spec-06]`
 - [x] T04 Verificar CA-06-01…10 en local, limpiar las filas `ZZ-prueba-…` y registrar resultados
 - [x] T05 Verificación Docker (CA-06-11) → `docs(spec): verificación local y Docker de los clientes [spec-06]`
-- [ ] T06 Push de la rama y Pull Request a `main`; **pedir confirmación** antes de mergear (Render despliega desde `main`)
+- [x] T06 Push de la rama y Pull Request a `main`; **pedir confirmación** antes de mergear (Render despliega desde `main`)
 - [ ] T07 Verificar CA-06-12 en la URL pública, estado `Verificada` y actualizar `ROADMAP.md` (rama corta + PR) → `docs(spec): verificación de los clientes en Render [spec-06]`
 
 ## Resultado de la verificación
