@@ -1,5 +1,6 @@
 package com.ipn.mx.cliente.dto;
 
+import com.ipn.mx.utilerias.CorreoUtil;
 import com.ipn.mx.utilerias.TextoUtil;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
@@ -26,7 +27,7 @@ public record CreateOrUpdateClienteDTO(
 
         @Schema(description = "Correo para notificaciones (opcional)", example = "maria.ruiz@example.com")
         @Size(max = 120, message = "no puede tener más de 120 caracteres")
-        @Pattern(regexp = "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", message = "debe ser un correo válido")
+        @Pattern(regexp = CorreoUtil.PATRON, message = "debe ser un correo válido")
         String correo) {
 
     // RF-06-08: se limpia antes de validar, así un opcional vacío no choca con su patrón
