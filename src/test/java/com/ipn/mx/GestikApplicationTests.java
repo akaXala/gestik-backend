@@ -1,12 +1,19 @@
 package com.ipn.mx;
 
+import com.ipn.mx.catalogo.sucursal.repository.SucursalRepository;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
-/** Comprueba que el contexto arranca (sin BD) con toda la configuración de la fundación. */
+/**
+ * Comprueba que el contexto arranca (sin BD) con toda la configuración de la fundación.
+ * El perfil test no tiene JPA, así que el EntityManager y los repositorios se simulan; cada spec agrega los suyos aquí.
+ */
 @SpringBootTest
 @ActiveProfiles("test")
+@MockitoBean(types = {EntityManager.class, SucursalRepository.class})
 class GestikApplicationTests {
 
     @Test
