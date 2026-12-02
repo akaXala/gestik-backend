@@ -1,5 +1,5 @@
 # Spec 02 — Fundación y primer deploy
-**Estado:** Borrador · **Rúbrica:** Despliegue en Render con URL pública (15), Swagger UI (10, base) · **Depende de:** Spec 01 (la BD ya existe y tiene datos)
+**Estado:** Aprobada · **Rúbrica:** Despliegue en Render con URL pública (15), Swagger UI (10, base) · **Depende de:** Spec 01 (la BD ya existe y tiene datos)
 
 ## Objetivo
 Dejar el esqueleto del backend funcionando de punta a punta: respuestas y errores comunes, configuración por variables de entorno, Swagger base, imagen Docker y una URL pública en Render que responda `/actuator/health` con la BD conectada. Todas las specs siguientes se construyen sobre esto y se prueban también en esa URL. Esta spec **no** crea endpoints de negocio.
