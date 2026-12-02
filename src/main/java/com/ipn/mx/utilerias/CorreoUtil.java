@@ -3,6 +3,12 @@ package com.ipn.mx.utilerias;
 /** Utilidades para tratar direcciones de correo en logs y respuestas. */
 public final class CorreoUtil {
 
+    /**
+     * Formato básico de correo, igual al {@code CHECK} de la BD: algo, una arroba y un dominio con un punto intermedio.
+     * Los cuantificadores posesivos evitan el retroceso, que con entradas largas tardaba de forma cuadrática.
+     */
+    public static final String PATRON = "^[^@\\s]++@[^@\\s][^@\\s.]*+\\.[^@\\s]++$";
+
     private CorreoUtil() {
     }
 

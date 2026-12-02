@@ -1,5 +1,6 @@
 package com.ipn.mx.empleado.dto;
 
+import com.ipn.mx.utilerias.CorreoUtil;
 import com.ipn.mx.utilerias.TextoUtil;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
@@ -19,7 +20,7 @@ public record CreateOrUpdateEmpleadoDTO(
 
         @Schema(description = "Correo para notificaciones (opcional)", example = "carla.garcia@example.com")
         @Size(max = 120, message = "no puede tener más de 120 caracteres")
-        @Pattern(regexp = "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", message = "debe ser un correo válido")
+        @Pattern(regexp = CorreoUtil.PATRON, message = "debe ser un correo válido")
         String correo,
 
         @Schema(description = "Identificador de una sucursal activa; define el prefijo de sus folios", example = "1")
