@@ -129,7 +129,7 @@ Lombok `@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder`; nunca 
 # 3. Tareas
 Un commit por tarea; antes de cada commit, `./mvnw -q verify`. Sin `Co-Authored-By`. Rama `spec/05-productos`; al final, push de la rama y Pull Request a `main`.
 
-- [ ] T01 Entidades `CategoriaProducto` y `Producto` y sus repositorios (con `@EntityGraph`), y los dos `@MockitoBean` nuevos (RF-05-05, RF-05-06) → `feat(producto): entidades y repositorios de productos y categorías [spec-05]`
+- [x] T01 Entidades `CategoriaProducto` y `Producto` y sus repositorios (con `@EntityGraph`), y los dos `@MockitoBean` nuevos (RF-05-05, RF-05-06) → `feat(producto): entidades y repositorios de productos y categorías [spec-05]`
 - [ ] T02 CRUD de categorías de producto con la regla de baja (RF-05-01…03, RF-05-07, RF-05-08, RN-05-02) → `feat(producto): CRUD de categorías de producto con borrado lógico [spec-05]`
 - [ ] T03 CRUD de productos con el filtro `?categoria=` y las reglas de categoría activa (RF-05-01…08, RN-05-01, RN-05-03) → `feat(producto): CRUD de productos con filtro por categoría [spec-05]`
 - [ ] T04 Verificar CA-05-01…11 con `curl` en local contra la BD en la nube, limpiar las filas `ZZ-prueba-…` y registrar resultados
