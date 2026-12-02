@@ -133,7 +133,7 @@ Un commit por tarea; antes de cada commit, `./mvnw -q verify`. Sin `Co-Authored-
 - [x] T02 CRUD de categorías de producto con la regla de baja (RF-05-01…03, RF-05-07, RF-05-08, RN-05-02) → `feat(producto): CRUD de categorías de producto con borrado lógico [spec-05]`
 - [x] T03 CRUD de productos con el filtro `?categoria=` y las reglas de categoría activa (RF-05-01…08, RN-05-01, RN-05-03) → `feat(producto): CRUD de productos con filtro por categoría [spec-05]`
 - [x] T04 Verificar CA-05-01…11 con `curl` en local contra la BD en la nube, limpiar las filas `ZZ-prueba-…` y registrar resultados
-- [ ] T05 Verificación Docker (CA-05-12) → `docs(spec): verificación local y Docker de los productos [spec-05]`
+- [x] T05 Verificación Docker (CA-05-12) → `docs(spec): verificación local y Docker de los productos [spec-05]`
 - [ ] T06 Push de la rama y Pull Request a `main`; **pedir confirmación** antes de mergear (Render despliega desde `main`)
 - [ ] T07 Verificar CA-05-13 en la URL pública, estado `Verificada` y actualizar `ROADMAP.md` (rama corta + PR) → `docs(spec): verificación de los productos en Render [spec-05]`
 
@@ -151,7 +151,7 @@ Un commit por tarea; antes de cada commit, `./mvnw -q verify`. Sin `Co-Authored-
 | CA-05-09 | OK | `DELETE /categorias-producto/1` → 400 «La categoría 'Soportes Fijos' tiene 6 productos activos; muévelos o dalos de baja primero» y sigue activa; categoría de prueba con producto → 400; con solo un producto inactivo y vacía → 204 y luego 404 |
 | CA-05-10 | OK | `/v3/api-docs`: «Productos» 5 operaciones, «Categorías de producto» 5; parámetro `categoria` con descripción y ejemplo; GET con 200/400/404/500; los errores de ambos grupos con ejemplo propio |
 | CA-05-11 | OK | `psql`: borradas 1 fila de `productos` y 3 de `categoria_producto` (`ZZ-prueba-…`); quedan 17 productos y 6 categorías, 0 filas `ZZ` |
-| CA-05-12 | | |
+| CA-05-12 | OK | `docker build` → `BUILD_EXIT=0`; contenedor en :8081 con `.env`: `/actuator/health` → UP, `?categoria=2` → 6 productos (todos de la categoría 2), `/productos/1` y `/categorias-producto` → 200. El primer arranque del contenedor terminó con código 1 sin dejar log (lo borré al limpiar); el segundo arrancó en 17 s sin cambios |
 | CA-05-13 | | |
 
 ## Observaciones
