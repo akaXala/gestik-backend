@@ -91,6 +91,7 @@ CREATE TABLE empleados (
     id_empleado     SERIAL PRIMARY KEY,
     nombre          VARCHAR(75) NOT NULL,
     activo_empleado BOOLEAN NOT NULL DEFAULT TRUE,
+    correo          VARCHAR(120) CHECK (correo ~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'),  -- destinatario de notificaciones
     id_sucursal     INT REFERENCES sucursales(id_sucursal),           -- antes era texto
     id_usuario      INT UNIQUE REFERENCES usuarios(id_usuario)        -- opcional: instaladores sin login
 );
@@ -103,6 +104,7 @@ CREATE TABLE cliente (
     nombre         VARCHAR(150) NOT NULL,            -- el formulario captura un solo "Nombre completo"
     empresa        VARCHAR(100),
     telefono       VARCHAR(10) NOT NULL CHECK (telefono ~ '^[0-9]{10}$'),
+    correo         VARCHAR(120) CHECK (correo ~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'),  -- destinatario de notificaciones
     activo_cliente BOOLEAN NOT NULL DEFAULT TRUE
 );
 CREATE INDEX idx_cliente_telefono ON cliente(telefono);
@@ -128,6 +130,7 @@ CREATE TABLE orden_servicio (
     fecha_instalacion     DATE NOT NULL,
     hora_instalacion      TIME NOT NULL,
     observaciones         VARCHAR(500),
+    activo_orden          BOOLEAN NOT NULL DEFAULT TRUE,   -- borrado lógico
 
     -- IVA (cada sección tiene su tasa; ej. 0.16)
     iva_servicio_tasa     NUMERIC(5,4) NOT NULL DEFAULT 0 CHECK (iva_servicio_tasa >= 0),
@@ -199,6 +202,7 @@ CREATE TABLE formato_entrega (
     tipo_entrega        tipo_entrega_enum NOT NULL,
     fecha_entrega       DATE NOT NULL,
     observaciones       VARCHAR(500),
+    activo_entrega      BOOLEAN NOT NULL DEFAULT TRUE,   -- borrado lógico
 
     -- Montos
     subtotal            NUMERIC(12,2) NOT NULL DEFAULT 0,      -- lo recalcula el trigger
