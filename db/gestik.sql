@@ -547,3 +547,50 @@ SET anticipo = CASE id_estatus_pago
                    WHEN 2 THEN ROUND(total / 2, 2)
                    ELSE 0
                END;
+
+-- ---------------------------------------------------------------------
+-- DATOS DE PRUEBA: formatos de entrega (uno por tipo)
+-- Folios esperados: TX-0003 (Domicilio), PL-0002 (Envio), TX-0004 (Sucursal)
+-- ---------------------------------------------------------------------
+INSERT INTO formato_entrega (fecha, tipo_entrega, fecha_entrega, observaciones, descuento, costo_envio, tasa_iva,
+        id_cliente, id_vendedor, id_medio_contacto, id_sucursal_salida, id_sucursal_entrega, id_direccion, id_metodo, id_estatus_pago)
+VALUES ('2026-12-01', 'Domicilio', '2026-12-03', 'Entregar por la tarde',
+        0, 150.00, 0.16, 1, 2, 2, 1, NULL, 1, 2, 1);             -- TX-0003: Carlos, Ana, Pagado
+
+INSERT INTO formato_entrega (fecha, tipo_entrega, fecha_entrega, observaciones, descuento, costo_envio, tasa_iva,
+        id_cliente, id_vendedor, id_medio_contacto, id_sucursal_salida, id_sucursal_entrega, id_direccion, id_metodo, id_estatus_pago)
+VALUES ('2026-12-02', 'Envio', '2026-12-05', 'Envío por paquetería',
+        100.00, 250.00, 0.16, 2, 4, 3, 2, NULL, 3, 3, 2);        -- PL-0002: Laura, María, Anticipo
+
+INSERT INTO formato_entrega (fecha, tipo_entrega, fecha_entrega, observaciones, descuento, costo_envio, tasa_iva,
+        id_cliente, id_vendedor, id_medio_contacto, id_sucursal_salida, id_sucursal_entrega, id_direccion, id_metodo, id_estatus_pago)
+VALUES ('2026-12-03', 'Sucursal', '2026-12-09', 'Recoge en Plutarco',
+        0, 0, 0.16, 3, 2, 1, 1, 2, NULL, 1, 3);                 -- TX-0004: Miguel, Ana, Sin pagar
+
+-- Descripción y precio salen del catálogo de productos
+INSERT INTO formato_entrega_detalle (id_entrega, id_producto, descripcion, cantidad, precio_unitario)
+SELECT f.id_entrega, p.id_producto, p.nombre, v.cant, p.precio
+FROM (VALUES
+    ('TX-0003', 'NB-X200',  1),
+    ('TX-0003', 'MK-1442',  2),
+    ('PL-0002', 'NB-P4',    2),
+    ('PL-0002', 'NB-C2T',   1),
+    ('TX-0004', 'MK-3260T', 1)
+) AS v(folio, producto, cant)
+JOIN formato_entrega f ON f.folio = v.folio
+JOIN productos p       ON p.nombre = v.producto;
+
+-- El subtotal ya lo dejó el trigger; iva y total los calcula la app, aquí con la misma fórmula (RN-IVA-entrega)
+UPDATE formato_entrega
+SET iva = ROUND((subtotal - descuento + costo_envio) * tasa_iva, 2);
+
+UPDATE formato_entrega
+SET total = subtotal - descuento + costo_envio + iva;
+
+-- Anticipo según estatus: Pagado = total, Anticipo = mitad, Sin pagar = 0
+UPDATE formato_entrega
+SET anticipo = CASE id_estatus_pago
+                   WHEN 1 THEN total
+                   WHEN 2 THEN ROUND(total / 2, 2)
+                   ELSE 0
+               END;
