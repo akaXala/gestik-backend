@@ -1,5 +1,5 @@
 # Spec 07 — Personal: empleados y usuarios (CRUD)
-**Estado:** Implementada · **Rúbrica:** Lógica de negocio con CRUD de todas las entidades (15), Swagger UI (10) · **Depende de:** Specs 01, 02, 04 (sucursales y roles) y 06
+**Estado:** Verificada · **Rúbrica:** Lógica de negocio con CRUD de todas las entidades (15), Swagger UI (10) · **Depende de:** Specs 01, 02, 04 (sucursales y roles) y 06
 
 ## Objetivo
 Administrar al personal: los empleados (responsables, vendedores e instaladores) y las cuentas de usuario con su rol. Las specs 08 y 09 toman de aquí al empleado cuya sucursal genera el folio y el correo de cada técnico.

@@ -9,7 +9,7 @@ Un commit por tarea; antes de cada commit, `./mvnw -q verify`. Sin `Co-Authored-
 - [x] T05 Verificar CA-07-01…10 en local, limpiar filas de prueba y registrar resultados
 - [x] T06 Verificación Docker (CA-07-11) → `docs(spec): verificación local y Docker del personal [spec-07]`
 - [x] T07 Push de la rama y Pull Request a `main`; **pedir confirmación** antes de mergear
-- [ ] T08 Verificar CA-07-12 en Render, estado `Verificada` y `ROADMAP.md` (rama corta + PR) → `docs(spec): verificación del personal en Render [spec-07]`
+- [x] T08 Verificar CA-07-12 en Render, estado `Verificada` y `ROADMAP.md` (rama corta + PR) → `docs(spec): verificación del personal en Render [spec-07]`
 
 ## Resultado de la verificación
 | CA | Resultado | Evidencia (comando / respuesta) |
@@ -25,5 +25,6 @@ Un commit por tarea; antes de cada commit, `./mvnw -q verify`. Sin `Co-Authored-
 | CA-07-09 | OK | `/v3/api-docs`: «Usuarios» y «Empleados» con 5 operaciones y errores con ejemplo; los ejemplos de `POST`/`PUT` funcionan (con prefijo de prueba) |
 | CA-07-10 | OK | `psql`: borrados 3 empleados, 4 usuarios y 1 sucursal de prueba; las filas de usuarios y empleados son idénticas a las de antes (md5) y quedan 2 sucursales |
 | CA-07-11 | OK | `docker build` → exit 0; contenedor `UP`, `GET /empleados` → 6; 3 `POST` inválidos → 400 y 0 contraseñas en `docker logs` |
+| CA-07-12 | OK | Render, tras el merge de #8 (auto-deploy en ~206 s): health `UP`; 6 usuarios y 6 empleados; `POST` usuario (id 201) → `POST` empleado ligado (id 201) → `DELETE` empleado 204 → empleado y usuario 404; contraseña corta → 400; hash `$2a$10$` de 60; filas de prueba borradas con `psql` y datos idénticos a antes (md5). Swagger: «Usuarios» y «Empleados» con 5 operaciones. No se revisaron los logs de Render |
 
 CA-07-02…07, 09 y los listados finales: 152 comprobaciones HTTP automáticas contra el perfil `local`, sin fallos. Cambio fuera de las tareas: `fix(empleado)` para que el ejemplo de Swagger no incluya `idUsuario`.
