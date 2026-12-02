@@ -10,6 +10,7 @@ import com.ipn.mx.catalogo.sucursal.service.SucursalService;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,7 +26,7 @@ public class SucursalServiceImpl implements SucursalService {
     @Override
     @Transactional(readOnly = true)
     public List<SucursalDTO> findAll() {
-        return SucursalMapper.convertirAListaDTO(repository.findByActivoSucursalTrue());
+        return SucursalMapper.convertirAListaDTO(repository.findByActivoSucursalTrue(Sort.by("idSucursal")));
     }
 
     @Override

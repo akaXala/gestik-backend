@@ -8,6 +8,7 @@ import com.ipn.mx.catalogo.mediocontacto.repository.MedioContactoRepository;
 import com.ipn.mx.catalogo.mediocontacto.service.MedioContactoService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,7 +23,7 @@ public class MedioContactoServiceImpl implements MedioContactoService {
     @Override
     @Transactional(readOnly = true)
     public List<MedioContactoDTO> findAll() {
-        return MedioContactoMapper.convertirAListaDTO(repository.findByActivoTrue());
+        return MedioContactoMapper.convertirAListaDTO(repository.findByActivoTrue(Sort.by("idMedioContacto")));
     }
 
     @Override

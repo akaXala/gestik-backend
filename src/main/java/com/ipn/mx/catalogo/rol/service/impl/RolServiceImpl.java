@@ -8,6 +8,7 @@ import com.ipn.mx.catalogo.rol.repository.RolRepository;
 import com.ipn.mx.catalogo.rol.service.RolService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,7 +23,7 @@ public class RolServiceImpl implements RolService {
     @Override
     @Transactional(readOnly = true)
     public List<RolDTO> findAll() {
-        return RolMapper.convertirAListaDTO(repository.findByActivoRolTrue());
+        return RolMapper.convertirAListaDTO(repository.findByActivoRolTrue(Sort.by("idRol")));
     }
 
     @Override

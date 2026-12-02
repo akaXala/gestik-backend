@@ -8,6 +8,7 @@ import com.ipn.mx.catalogo.metodopago.repository.MetodoPagoRepository;
 import com.ipn.mx.catalogo.metodopago.service.MetodoPagoService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,7 +23,7 @@ public class MetodoPagoServiceImpl implements MetodoPagoService {
     @Override
     @Transactional(readOnly = true)
     public List<MetodoPagoDTO> findAll() {
-        return MetodoPagoMapper.convertirAListaDTO(repository.findByActivoMetodoTrue());
+        return MetodoPagoMapper.convertirAListaDTO(repository.findByActivoMetodoTrue(Sort.by("idMetodo")));
     }
 
     @Override

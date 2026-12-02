@@ -8,6 +8,7 @@ import com.ipn.mx.catalogo.disponibilidad.repository.DisponibilidadRepository;
 import com.ipn.mx.catalogo.disponibilidad.service.DisponibilidadService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,7 +23,7 @@ public class DisponibilidadServiceImpl implements DisponibilidadService {
     @Override
     @Transactional(readOnly = true)
     public List<DisponibilidadDTO> findAll() {
-        return DisponibilidadMapper.convertirAListaDTO(repository.findAll());
+        return DisponibilidadMapper.convertirAListaDTO(repository.findAll(Sort.by("idDisponibilidad")));
     }
 
     @Override

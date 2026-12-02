@@ -8,6 +8,7 @@ import com.ipn.mx.catalogo.estatuspago.repository.EstatusPagoRepository;
 import com.ipn.mx.catalogo.estatuspago.service.EstatusPagoService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,7 +23,7 @@ public class EstatusPagoServiceImpl implements EstatusPagoService {
     @Override
     @Transactional(readOnly = true)
     public List<EstatusPagoDTO> findAll() {
-        return EstatusPagoMapper.convertirAListaDTO(repository.findAll());
+        return EstatusPagoMapper.convertirAListaDTO(repository.findAll(Sort.by("idEstatusPago")));
     }
 
     @Override
