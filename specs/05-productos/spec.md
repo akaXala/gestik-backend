@@ -1,5 +1,5 @@
 # Spec 05 ⚡ — Productos y categorías (CRUD)
-**Estado:** Aprobada · **Modo:** rápido (spec, plan y tareas en este archivo, una sola aprobación) · **Rúbrica:** Lógica de negocio con CRUD de todas las entidades (15), Swagger UI (10) · **Depende de:** Specs 01, 02 y 04 (mismo patrón de capas)
+**Estado:** Verificada · **Modo:** rápido (spec, plan y tareas en este archivo, una sola aprobación) · **Rúbrica:** Lógica de negocio con CRUD de todas las entidades (15), Swagger UI (10) · **Depende de:** Specs 01, 02 y 04 (mismo patrón de capas)
 
 # 1. Spec
 
@@ -134,8 +134,8 @@ Un commit por tarea; antes de cada commit, `./mvnw -q verify`. Sin `Co-Authored-
 - [x] T03 CRUD de productos con el filtro `?categoria=` y las reglas de categoría activa (RF-05-01…08, RN-05-01, RN-05-03) → `feat(producto): CRUD de productos con filtro por categoría [spec-05]`
 - [x] T04 Verificar CA-05-01…11 con `curl` en local contra la BD en la nube, limpiar las filas `ZZ-prueba-…` y registrar resultados
 - [x] T05 Verificación Docker (CA-05-12) → `docs(spec): verificación local y Docker de los productos [spec-05]`
-- [ ] T06 Push de la rama y Pull Request a `main`; **pedir confirmación** antes de mergear (Render despliega desde `main`)
-- [ ] T07 Verificar CA-05-13 en la URL pública, estado `Verificada` y actualizar `ROADMAP.md` (rama corta + PR) → `docs(spec): verificación de los productos en Render [spec-05]`
+- [x] T06 Push de la rama y Pull Request a `main`; **pedir confirmación** antes de mergear (Render despliega desde `main`)
+- [x] T07 Verificar CA-05-13 en la URL pública, estado `Verificada` y actualizar `ROADMAP.md` (rama corta + PR) → `docs(spec): verificación de los productos en Render [spec-05]`
 
 ## Resultado de la verificación
 | CA | Resultado | Evidencia (comando / respuesta) |
@@ -152,6 +152,9 @@ Un commit por tarea; antes de cada commit, `./mvnw -q verify`. Sin `Co-Authored-
 | CA-05-10 | OK | `/v3/api-docs`: «Productos» 5 operaciones, «Categorías de producto» 5; parámetro `categoria` con descripción y ejemplo; GET con 200/400/404/500; los errores de ambos grupos con ejemplo propio |
 | CA-05-11 | OK | `psql`: borradas 1 fila de `productos` y 3 de `categoria_producto` (`ZZ-prueba-…`); quedan 17 productos y 6 categorías, 0 filas `ZZ` |
 | CA-05-12 | OK | `docker build` → `BUILD_EXIT=0`; contenedor en :8081 con `.env`: `/actuator/health` → UP, `?categoria=2` → 6 productos (todos de la categoría 2), `/productos/1` y `/categorias-producto` → 200. El primer arranque del contenedor terminó con código 1 sin dejar log (lo borré al limpiar); el segundo arrancó en 17 s sin cambios |
-| CA-05-13 | | |
+| CA-05-13 | OK | Render, tras el merge de #3 y #4: health UP; `?categoria=2` → 6 productos; 17 productos / 6 categorías; `?categoria=999` → 404, `=abc` → 400; ciclo `POST` (id 201, `100.00`, «Paquete soporte») → `GET` 200 → `DELETE` 204 → `GET` 404; fila de prueba borrada con `psql`. Swagger: «Productos» y «Categorías de producto» con 5 operaciones; 118 errores documentados, todos con ejemplo propio |
 
 ## Observaciones
+
+- El auto-deploy de Render no se disparó con los merges de las PR #2, #3 y #4 hasta que se hizo un deploy manual; conviene confirmar en Render que Auto-Deploy esté en «On Commit» sobre `main`.
+- Los merges de #3 y #4 se desplegaron juntos, por eso CA-05-13 también confirma el arreglo de los ejemplos de error de Swagger (PR #3).
