@@ -470,3 +470,80 @@ INSERT INTO direcciones (direccion, colonia, ciudad, cp, referencias, id_cliente
     ('Calle Nezahualcóyotl 45',    'La Conchita',     'Texcoco',          '56130', 'Oficina, segundo piso',          1),  -- id 2
     ('Av. Plutarco Elías Calles 880', 'Granjas México', 'Iztacalco',      '08400', 'Frente al parque',               2),  -- id 3
     ('Calle Morelos 33',           'San Mateo',       'Texcoco',          '56170', NULL,                             3);  -- id 4
+
+-- ---------------------------------------------------------------------
+-- DATOS DE PRUEBA: órdenes de servicio
+-- Sin folio: lo asigna el trigger según la sucursal del empleado responsable
+-- (el orden de inserción fija TX-0001, PL-0001, TX-0002). Los hijos localizan
+-- a su orden por folio, así no se fijan ids y los SERIAL quedan sincronizados.
+-- ---------------------------------------------------------------------
+INSERT INTO orden_servicio (fecha_creacion, fecha_instalacion, hora_instalacion, observaciones,
+        iva_servicio_tasa, iva_material_tasa,
+        id_cliente, id_direccion, id_medio_contacto, id_empleado, id_estatus_pago, id_metodo, id_disponibilidad)
+VALUES ('2026-12-01', '2026-12-08', '10:00', 'Instalar en sala; llamar 30 min antes',
+        0.16, 0.16, 1, 1, 2, 2, 1, 2, 1);                       -- TX-0001: Carlos, Ana, WhatsApp, Pagado
+
+INSERT INTO orden_servicio (fecha_creacion, fecha_instalacion, hora_instalacion, observaciones,
+        iva_servicio_tasa, iva_material_tasa,
+        id_cliente, id_direccion, id_medio_contacto, id_empleado, id_estatus_pago, id_metodo, id_disponibilidad)
+VALUES ('2026-12-01', '2026-12-10', '16:00', 'Restaurante: instalar antes de abrir',
+        0, 0, 2, 3, 3, 4, 2, 1, 2);                             -- PL-0001: Laura, María, Teléfono, Anticipo
+
+INSERT INTO orden_servicio (fecha_creacion, fecha_instalacion, hora_instalacion, observaciones,
+        iva_servicio_tasa, iva_material_tasa,
+        id_cliente, id_direccion, id_medio_contacto, id_empleado, id_estatus_pago, id_metodo, id_disponibilidad)
+VALUES ('2026-12-02', '2026-12-12', '12:30', NULL,
+        0, 0.16, 3, 4, 1, 3, 3, 3, 3);                          -- TX-0002: Miguel, Roberto, Mostrador, Sin pagar
+
+INSERT INTO orden_servicio_pantalla (id_orden, tamano_pantallas, muro_firme, plafon_falso, techo, desmontaje)
+SELECT o.id_orden, v.tam, v.muro, v.plafon, v.techo, v.desm
+FROM (VALUES
+    ('TX-0001', '49-55', 600.00,    0.00,    0.00,   0.00),
+    ('TX-0001', '65-75', 0.00,   1000.00,    0.00, 300.00),
+    ('PL-0001', '85+',   0.00,      0.00, 1500.00,   0.00),
+    ('PL-0001', '32-43', 500.00,    0.00,    0.00,   0.00),
+    ('TX-0002', '65-75', 1000.00,   0.00,    0.00, 200.00)
+) AS v(folio, tam, muro, plafon, techo, desm)
+JOIN orden_servicio o ON o.folio = v.folio;
+
+-- id_producto sale del catálogo si el nombre coincide; NULL si es descripción libre
+INSERT INTO orden_servicio_material (id_orden, id_producto, descripcion, cantidad, precio_unitario)
+SELECT o.id_orden, p.id_producto, v.descr, v.cant, v.precio
+FROM (VALUES
+    ('TX-0001', 'MK-RO57',  'Soporte auxiliar MK-RO57',  1, 149.99),
+    ('TX-0001', NULL,       'Cable HDMI 3 m',            2, 120.00),
+    ('PL-0001', NULL,       'Cable HDMI 5 m',            2, 150.00),
+    ('TX-0002', NULL,       'Canaleta de 2 m',           3,  85.50)
+) AS v(folio, prod, descr, cant, precio)
+JOIN orden_servicio o ON o.folio = v.folio
+LEFT JOIN productos p ON p.nombre = v.prod;
+
+INSERT INTO orden_servicio_soporte (id_orden, descripcion, cantidad, precio_unitario)
+SELECT o.id_orden, v.descr, v.cant, v.precio
+FROM (VALUES
+    ('TX-0001', 'Fijo',       1,  99.99),
+    ('TX-0001', 'Inclinable', 1, 199.99),
+    ('PL-0001', 'Techo',      2, 599.99),
+    ('PL-0001', 'Pedestal',   1, 999.99),
+    ('TX-0002', 'Articulado', 1, 349.99)
+) AS v(folio, descr, cant, precio)
+JOIN orden_servicio o ON o.folio = v.folio;
+
+-- Técnicos (empleados 1, 5 y 6 tienen rol Técnico); PL-0001 lleva dos
+INSERT INTO asignar_tecnico (id_orden, id_empleado)
+SELECT o.id_orden, v.id_empleado
+FROM (VALUES
+    ('TX-0001', 1),
+    ('PL-0001', 5),
+    ('PL-0001', 6),
+    ('TX-0002', 1)
+) AS v(folio, id_empleado)
+JOIN orden_servicio o ON o.folio = v.folio;
+
+-- El anticipo depende del total que dejaron los triggers: Pagado = total, Anticipo = mitad, Sin pagar = 0
+UPDATE orden_servicio
+SET anticipo = CASE id_estatus_pago
+                   WHEN 1 THEN total
+                   WHEN 2 THEN ROUND(total / 2, 2)
+                   ELSE 0
+               END;
