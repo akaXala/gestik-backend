@@ -28,7 +28,7 @@ public class DisponibilidadServiceImpl implements DisponibilidadService {
     @Override
     @Transactional(readOnly = true)
     public DisponibilidadDTO findById(Integer id) {
-        return DisponibilidadMapper.convertirADTO(buscarActivo(id));
+        return DisponibilidadMapper.convertirADTO(buscar(id));
     }
 
     @Override
@@ -41,7 +41,7 @@ public class DisponibilidadServiceImpl implements DisponibilidadService {
     @Override
     @Transactional
     public DisponibilidadDTO update(Integer id, CreateOrUpdateDisponibilidadDTO dto) {
-        Disponibilidad entidad = buscarActivo(id);
+        Disponibilidad entidad = buscar(id);
         DisponibilidadMapper.actualizarAPartirDeDTO(entidad, dto);
         return DisponibilidadMapper.convertirADTO(repository.saveAndFlush(entidad));
     }
@@ -49,11 +49,11 @@ public class DisponibilidadServiceImpl implements DisponibilidadService {
     @Override
     @Transactional
     public void delete(Integer id) {
-        repository.delete(buscarActivo(id));
+        repository.delete(buscar(id));
         repository.flush(); // fuerza la FK aquí: si está en uso, responde 409 y no al confirmar
     }
 
-    private Disponibilidad buscarActivo(Integer id) {
+    private Disponibilidad buscar(Integer id) {
         return repository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("La disponibilidad " + id + " no existe"));
     }

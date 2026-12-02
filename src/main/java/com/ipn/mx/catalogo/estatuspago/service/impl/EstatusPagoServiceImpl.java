@@ -28,7 +28,7 @@ public class EstatusPagoServiceImpl implements EstatusPagoService {
     @Override
     @Transactional(readOnly = true)
     public EstatusPagoDTO findById(Integer id) {
-        return EstatusPagoMapper.convertirADTO(buscarActivo(id));
+        return EstatusPagoMapper.convertirADTO(buscar(id));
     }
 
     @Override
@@ -41,7 +41,7 @@ public class EstatusPagoServiceImpl implements EstatusPagoService {
     @Override
     @Transactional
     public EstatusPagoDTO update(Integer id, CreateOrUpdateEstatusPagoDTO dto) {
-        EstatusPago entidad = buscarActivo(id);
+        EstatusPago entidad = buscar(id);
         EstatusPagoMapper.actualizarAPartirDeDTO(entidad, dto);
         return EstatusPagoMapper.convertirADTO(repository.saveAndFlush(entidad));
     }
@@ -49,11 +49,11 @@ public class EstatusPagoServiceImpl implements EstatusPagoService {
     @Override
     @Transactional
     public void delete(Integer id) {
-        repository.delete(buscarActivo(id));
+        repository.delete(buscar(id));
         repository.flush(); // fuerza la FK aquí: si está en uso, responde 409 y no al confirmar
     }
 
-    private EstatusPago buscarActivo(Integer id) {
+    private EstatusPago buscar(Integer id) {
         return repository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("El estatus de pago " + id + " no existe"));
     }
