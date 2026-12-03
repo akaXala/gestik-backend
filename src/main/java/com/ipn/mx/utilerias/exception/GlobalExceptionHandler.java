@@ -9,12 +9,15 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.LocalDateTime;
@@ -83,6 +86,22 @@ public class GlobalExceptionHandler {
         log.warn("Violación de integridad en {}: {}", request.getRequestURI(), causaEspecifica(ex));
         return respuesta(HttpStatus.CONFLICT, causaEspecifica(ex),
                 "La operación viola una restricción de la base de datos", List.of(), request);
+    }
+
+    @ExceptionHandler(ConflictoException.class)
+    public ResponseEntity<ErrorResponse> handleConflicto(ConflictoException ex, HttpServletRequest request) {
+        log.warn("Conflicto en {}: {}", request.getRequestURI(), ex.getMessage());
+        return respuesta(HttpStatus.CONFLICT, null, ex.getMessage(), List.of(), request);
+    }
+
+    // MaxUploadSizeExceededException hereda de MultipartException; Spring elige el manejador más específico
+    @ExceptionHandler({MissingServletRequestPartException.class, MultipartException.class,
+            HttpMediaTypeNotSupportedException.class})
+    public ResponseEntity<ErrorResponse> handleSubidaInvalida(Exception ex, HttpServletRequest request) {
+        log.warn("Petición sin el formato esperado en {}: {}", request.getRequestURI(), ex.getClass().getSimpleName());
+        return respuesta(HttpStatus.BAD_REQUEST, null,
+                "La petición no tiene el formato esperado; para subir un archivo usa multipart/form-data con el campo 'archivo'",
+                List.of(), request);
     }
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)
