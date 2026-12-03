@@ -12,6 +12,11 @@ public final class DireccionMapper {
     private DireccionMapper() {
     }
 
+    /** Dirección en una sola línea, para las respuestas y los correos. */
+    public static String textoDireccion(Direccion d) {
+        return d.getDireccion() + ", Col. " + d.getColonia() + ", " + d.getCiudad() + ", C.P. " + d.getCp();
+    }
+
     /** Debe llamarse dentro de la transacción: lee el id del cliente (relación LAZY). */
     public static DireccionDTO convertirADTO(Direccion e) {
         if (e == null) {

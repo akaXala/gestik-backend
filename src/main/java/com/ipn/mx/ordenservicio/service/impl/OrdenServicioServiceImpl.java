@@ -8,6 +8,7 @@ import com.ipn.mx.catalogo.metodopago.domain.MetodoPago;
 import com.ipn.mx.catalogo.metodopago.repository.MetodoPagoRepository;
 import com.ipn.mx.cliente.domain.Cliente;
 import com.ipn.mx.cliente.domain.Direccion;
+import com.ipn.mx.cliente.mapper.DireccionMapper;
 import com.ipn.mx.cliente.repository.ClienteRepository;
 import com.ipn.mx.cliente.repository.DireccionRepository;
 import com.ipn.mx.empleado.domain.Empleado;
@@ -84,7 +85,7 @@ public class OrdenServicioServiceImpl implements OrdenServicioService {
         OrdenServicio guardada = guardarYRecalcular(orden);
         publicador.publishEvent(new OrdenServicioCreadaEvent(guardada.getCliente().getCorreo(),
                 guardada.getCliente().getNombre(), guardada.getFolio(), guardada.getFechaInstalacion(),
-                guardada.getHoraInstalacion(), OrdenServicioMapper.textoDireccion(guardada.getDireccion()),
+                guardada.getHoraInstalacion(), DireccionMapper.textoDireccion(guardada.getDireccion()),
                 guardada.getTotal()));
         return OrdenServicioMapper.convertirADTO(guardada);
     }
@@ -129,7 +130,7 @@ public class OrdenServicioServiceImpl implements OrdenServicioService {
         return new TecnicosAsignadosEvent(
                 tecnicos.stream().map(t -> new TecnicosAsignadosEvent.Tecnico(t.getNombre(), t.getCorreo())).toList(),
                 orden.getFolio(), orden.getFechaInstalacion(), orden.getHoraInstalacion(),
-                OrdenServicioMapper.textoDireccion(orden.getDireccion()), orden.getCliente().getNombre(),
+                DireccionMapper.textoDireccion(orden.getDireccion()), orden.getCliente().getNombre(),
                 orden.getCliente().getTelefono(), orden.getObservaciones());
     }
 
