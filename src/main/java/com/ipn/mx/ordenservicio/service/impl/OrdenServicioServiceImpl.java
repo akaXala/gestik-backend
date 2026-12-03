@@ -12,6 +12,8 @@ import com.ipn.mx.cliente.repository.ClienteRepository;
 import com.ipn.mx.cliente.repository.DireccionRepository;
 import com.ipn.mx.empleado.domain.Empleado;
 import com.ipn.mx.empleado.repository.EmpleadoRepository;
+import com.ipn.mx.notificacion.event.OrdenServicioCreadaEvent;
+import com.ipn.mx.notificacion.event.TecnicosAsignadosEvent;
 import com.ipn.mx.ordenservicio.domain.OrdenServicio;
 import com.ipn.mx.ordenservicio.domain.OrdenServicioMaterial;
 import com.ipn.mx.ordenservicio.dto.AsignarTecnicosDTO;
@@ -27,6 +29,7 @@ import com.ipn.mx.utilerias.exception.ReglaNegocioException;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -51,6 +54,7 @@ public class OrdenServicioServiceImpl implements OrdenServicioService {
     private final DisponibilidadRepository disponibilidadRepository;
     private final ProductoRepository productoRepository;
     private final EntityManager entityManager;
+    private final ApplicationEventPublisher publicador;
 
     @Override
     @Transactional(readOnly = true)
@@ -72,7 +76,12 @@ public class OrdenServicioServiceImpl implements OrdenServicioService {
         }
         OrdenServicio orden = OrdenServicio.builder().activoOrden(true).build();
         aplicar(orden, dto, buscarEmpleadoActivo(dto.idEmpleado()));
-        return OrdenServicioMapper.convertirADTO(guardarYRecalcular(orden));
+        OrdenServicio guardada = guardarYRecalcular(orden);
+        publicador.publishEvent(new OrdenServicioCreadaEvent(guardada.getCliente().getCorreo(),
+                guardada.getCliente().getNombre(), guardada.getFolio(), guardada.getFechaInstalacion(),
+                guardada.getHoraInstalacion(), OrdenServicioMapper.textoDireccion(guardada.getDireccion()),
+                guardada.getTotal()));
+        return OrdenServicioMapper.convertirADTO(guardada);
     }
 
     @Override
@@ -96,7 +105,11 @@ public class OrdenServicioServiceImpl implements OrdenServicioService {
         List<Empleado> tecnicos = dto.idEmpleados().stream().distinct().map(this::buscarTecnicoActivo).toList();
         orden.getTecnicos().clear();
         orden.getTecnicos().addAll(tecnicos);
-        return OrdenServicioMapper.convertirADTO(repository.saveAndFlush(orden));
+        OrdenServicio guardada = repository.saveAndFlush(orden);
+        if (!tecnicos.isEmpty()) {
+            publicador.publishEvent(eventoDeTecnicos(guardada, tecnicos));
+        }
+        return OrdenServicioMapper.convertirADTO(guardada);
     }
 
     @Override
@@ -105,6 +118,14 @@ public class OrdenServicioServiceImpl implements OrdenServicioService {
         OrdenServicio orden = buscarActiva(id);
         orden.setActivoOrden(false);
         repository.saveAndFlush(orden);
+    }
+
+    private static TecnicosAsignadosEvent eventoDeTecnicos(OrdenServicio orden, List<Empleado> tecnicos) {
+        return new TecnicosAsignadosEvent(
+                tecnicos.stream().map(t -> new TecnicosAsignadosEvent.Tecnico(t.getNombre(), t.getCorreo())).toList(),
+                orden.getFolio(), orden.getFechaInstalacion(), orden.getHoraInstalacion(),
+                OrdenServicioMapper.textoDireccion(orden.getDireccion()), orden.getCliente().getNombre(),
+                orden.getCliente().getTelefono(), orden.getObservaciones());
     }
 
     /** Resuelve las referencias (RN-08-01 y 02) y reemplaza cabecera e hijos. */

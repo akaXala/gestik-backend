@@ -14,6 +14,8 @@ import com.ipn.mx.cliente.repository.ClienteRepository;
 import com.ipn.mx.cliente.repository.DireccionRepository;
 import com.ipn.mx.empleado.domain.Empleado;
 import com.ipn.mx.empleado.repository.EmpleadoRepository;
+import com.ipn.mx.notificacion.event.OrdenServicioCreadaEvent;
+import com.ipn.mx.notificacion.event.TecnicosAsignadosEvent;
 import com.ipn.mx.ordenservicio.domain.OrdenServicio;
 import com.ipn.mx.ordenservicio.dto.AsignarTecnicosDTO;
 import com.ipn.mx.ordenservicio.dto.CreateOrUpdateOrdenServicioDTO;
@@ -31,6 +33,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -60,6 +63,7 @@ class OrdenServicioServiceImplTest {
     @Mock private DisponibilidadRepository disponibilidadRepository;
     @Mock private ProductoRepository productoRepository;
     @Mock private EntityManager entityManager;
+    @Mock private ApplicationEventPublisher publicador;
     @InjectMocks private OrdenServicioServiceImpl service;
 
     private final Cliente cliente = Cliente.builder().idCliente(1).nombre("Carlos").telefono("5512345678")
@@ -95,6 +99,7 @@ class OrdenServicioServiceImplTest {
 
         assertThat(creada.folio()).isEqualTo("TX-0005");
         assertThat(creada.total()).isEqualByComparingTo("1000.00");
+        verify(publicador).publishEvent(any(OrdenServicioCreadaEvent.class));
     }
 
     @Test
@@ -124,6 +129,7 @@ class OrdenServicioServiceImplTest {
     @Test
     void rechazaAnticipoMayorQueElTotal() {
         assertRegla(dto(LocalDate.now(), "1000.01", 2), "anticipo");
+        verify(publicador, never()).publishEvent(any(OrdenServicioCreadaEvent.class));
     }
 
     @Test
@@ -147,6 +153,7 @@ class OrdenServicioServiceImplTest {
         service.asignarTecnicos(1, new AsignarTecnicosDTO(List.of(2, 2)));
 
         assertThat(orden.getTecnicos()).containsExactly(ana);
+        verify(publicador).publishEvent(any(TecnicosAsignadosEvent.class));
         AsignarTecnicosDTO desconocido = new AsignarTecnicosDTO(List.of(99));
         assertThatThrownBy(() -> service.asignarTecnicos(1, desconocido))
                 .isInstanceOf(ReglaNegocioException.class).hasMessageContaining("99");
