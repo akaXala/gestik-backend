@@ -1,5 +1,6 @@
 package com.ipn.mx;
 
+import com.ipn.mx.archivo.repository.ArchivoRepository;
 import com.ipn.mx.catalogo.disponibilidad.repository.DisponibilidadRepository;
 import com.ipn.mx.catalogo.estatuspago.repository.EstatusPagoRepository;
 import com.ipn.mx.catalogo.mediocontacto.repository.MedioContactoRepository;
@@ -41,7 +42,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
         UsuarioRepository.class,
         EmpleadoRepository.class,
         OrdenServicioRepository.class,
-        FormatoEntregaRepository.class
+        FormatoEntregaRepository.class,
+        ArchivoRepository.class
 })
 class GestikApplicationTests {
 
