@@ -1,5 +1,5 @@
 # Spec 08 — Órdenes de servicio (CRUD, técnicos y correo)
-**Estado:** Aprobada · **Rúbrica:** Lógica de negocio con CRUD de todas las entidades (15), Correo SMTP automático (10), Swagger UI (10) · **Depende de:** Specs 01, 03, 04, 05, 06 y 07
+**Estado:** Implementada · **Rúbrica:** Lógica de negocio con CRUD de todas las entidades (15), Correo SMTP automático (10), Swagger UI (10) · **Depende de:** Specs 01, 03, 04, 05, 06 y 07
 
 ## Objetivo
 Registrar los folios de instalación de pantallas con sus pantallas, materiales, soportes y técnicos. La base de datos asigna el folio según la sucursal del responsable y calcula los totales; el cliente y los técnicos reciben un correo.

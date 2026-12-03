@@ -13,7 +13,7 @@
 | 05 | productos | CRUD de categorías y productos, filtro `?categoria=` | CRUD | ⚡ | `spec/05-productos` | Verificada |
 | 06 | [clientes](06-clientes/spec.md) | CRUD de clientes y direcciones anidadas, búsqueda `?telefono=` | CRUD | Completo | `spec/06-clientes` | Verificada |
 | 07 | [personal](07-personal/spec.md) | CRUD de empleados y usuarios (BCrypt, el hash nunca se expone) | CRUD | Completo | `spec/07-personal` | Verificada |
-| 08 | ordenes-servicio | CRUD de la orden con pantallas, materiales y soportes; `PUT /{id}/tecnicos`; eventos de correo | CRUD, Correo | Completo | `spec/08-ordenes-servicio` | En implementación |
+| 08 | ordenes-servicio | CRUD de la orden con pantallas, materiales y soportes; `PUT /{id}/tecnicos`; eventos de correo | CRUD, Correo | Completo | `spec/08-ordenes-servicio` | Implementada |
 | 09 | entregas | CRUD del formato de entrega con detalle, IVA y total, reglas por tipo, evento de correo | CRUD, Correo | Completo | `spec/09-entregas` | — |
 | 10 | archivos | Subida multipart, magic bytes, SHA-256, `BYTEA`, descarga y listado | Archivos 10 | Completo | `spec/10-archivos` | — |
 | 11 | seguridad | **Preguntar antes.** HTTP Basic + BCrypt + roles + `/auth/me` | Extra | Completo | `spec/11-seguridad` | — |
