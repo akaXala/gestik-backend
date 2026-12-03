@@ -10,7 +10,7 @@ Un commit por tarea; antes de cada commit, `./mvnw -q verify`. Sin `Co-Authored-
 - [x] T06 Verificar CA-08-01…09 en local
 - [x] T07 Verificar CA-08-10 en Docker → `docs(spec): verificación local y Docker de las órdenes [spec-08]`
 - [x] T08 Push y Pull Request a `main`; **pedir confirmación** antes de mergear
-- [ ] T09 Verificar CA-08-11 en Render, estado `Verificada` y `ROADMAP.md`
+- [x] T09 Verificar CA-08-11 en Render, estado `Verificada` y `ROADMAP.md`
 
 ## Resultado de la verificación
 | CA | Resultado | Evidencia (comando / respuesta) |
@@ -25,6 +25,7 @@ Un commit por tarea; antes de cada commit, `./mvnw -q verify`. Sin `Co-Authored-
 | CA-08-08 | Parcial | Log: «Correo enviado» (cliente y técnico con correo) y «Se omite» (sin correo). La llegada a la bandeja se probará en un flujo posterior (decisión del usuario) |
 | CA-08-09 | OK | `/v3/api-docs`: 6 operaciones con sus códigos; el ejemplo del esquema crea una orden |
 | CA-08-10 | OK | `docker build` y `docker run --env-file .env`: listado, crear (`TX-0008`), consultar, eliminar → 404 |
+| CA-08-11 | OK (sin correo) | Render, tras el merge de #13: health `UP`; TX-0001 con 2589.97 / 366.40 / 2956.37; 6 operaciones en `/v3/api-docs`; crear (`TX-0009`) → 201, consultar → 200, eliminar → 204 → 404. El correo se probará en un flujo posterior |
 
 CA-08-02…09: 50 comprobaciones HTTP contra el perfil `local`, sin fallos ni líneas `ERROR` en el log.
 
