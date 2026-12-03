@@ -1,7 +1,7 @@
 package com.ipn.mx.ordenservicio.mapper;
 
 import com.ipn.mx.catalogo.disponibilidad.domain.Disponibilidad;
-import com.ipn.mx.cliente.domain.Direccion;
+import com.ipn.mx.cliente.mapper.DireccionMapper;
 import com.ipn.mx.empleado.domain.Empleado;
 import com.ipn.mx.ordenservicio.domain.OrdenServicio;
 import com.ipn.mx.ordenservicio.domain.OrdenServicioMaterial;
@@ -34,7 +34,7 @@ public final class OrdenServicioMapper {
                 e.getHoraInstalacion(), e.getObservaciones(), e.getIvaServicioTasa(), e.getIvaMaterialTasa(),
                 e.getSubtotal(), e.getIva(), e.getTotal(), e.getAnticipo(), e.getSaldo(),
                 e.getCliente().getIdCliente(), e.getCliente().getNombre(),
-                e.getDireccion().getIdDireccion(), textoDireccion(e.getDireccion()),
+                e.getDireccion().getIdDireccion(), DireccionMapper.textoDireccion(e.getDireccion()),
                 e.getMedioContacto().getIdMedioContacto(), e.getMedioContacto().getNombre(),
                 e.getEmpleado().getIdEmpleado(), e.getEmpleado().getNombre(),
                 e.getEstatusPago().getIdEstatusPago(), e.getEstatusPago().getNombre(),
@@ -73,11 +73,6 @@ public final class OrdenServicioMapper {
     public static OrdenServicioSoporte convertirAEntity(CreateOrUpdateSoporteDTO dto, OrdenServicio orden) {
         return OrdenServicioSoporte.builder().orden(orden).descripcion(dto.descripcion())
                 .cantidad(dto.cantidad()).precioUnitario(dto.precioUnitario()).build();
-    }
-
-    /** Dirección en una sola línea, para la respuesta y los correos. */
-    public static String textoDireccion(Direccion d) {
-        return d.getDireccion() + ", Col. " + d.getColonia() + ", " + d.getCiudad() + ", C.P. " + d.getCp();
     }
 
     private static PantallaDTO convertirPantalla(OrdenServicioPantalla p) {
