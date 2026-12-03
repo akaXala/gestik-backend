@@ -15,6 +15,7 @@ import com.ipn.mx.cliente.repository.DireccionRepository;
 import com.ipn.mx.empleado.domain.Empleado;
 import com.ipn.mx.empleado.repository.EmpleadoRepository;
 import com.ipn.mx.ordenservicio.domain.OrdenServicio;
+import com.ipn.mx.ordenservicio.dto.AsignarTecnicosDTO;
 import com.ipn.mx.ordenservicio.dto.CreateOrUpdateOrdenServicioDTO;
 import com.ipn.mx.ordenservicio.dto.OrdenServicioDTO;
 import com.ipn.mx.ordenservicio.repository.OrdenServicioRepository;
@@ -134,6 +135,21 @@ class OrdenServicioServiceImplTest {
 
         assertThatThrownBy(() -> service.update(1, cambio))
                 .isInstanceOf(ReglaNegocioException.class).hasMessageContaining("TX-0001");
+    }
+
+    @Test
+    void asignaTecnicosSinRepetirYRechazaLosInexistentes() {
+        OrdenServicio orden = OrdenServicio.builder().idOrden(1).folio("TX-0001").activoOrden(true)
+                .cliente(cliente).direccion(direccion).empleado(ana)
+                .medioContacto(new MedioContacto()).estatusPago(new EstatusPago()).metodoPago(new MetodoPago()).build();
+        when(repository.findById(1)).thenReturn(Optional.of(orden));
+
+        service.asignarTecnicos(1, new AsignarTecnicosDTO(List.of(2, 2)));
+
+        assertThat(orden.getTecnicos()).containsExactly(ana);
+        AsignarTecnicosDTO desconocido = new AsignarTecnicosDTO(List.of(99));
+        assertThatThrownBy(() -> service.asignarTecnicos(1, desconocido))
+                .isInstanceOf(ReglaNegocioException.class).hasMessageContaining("99");
     }
 
     @Test

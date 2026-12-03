@@ -1,5 +1,6 @@
 package com.ipn.mx.ordenservicio.controller;
 
+import com.ipn.mx.ordenservicio.dto.AsignarTecnicosDTO;
 import com.ipn.mx.ordenservicio.dto.CreateOrUpdateOrdenServicioDTO;
 import com.ipn.mx.ordenservicio.dto.OrdenServicioDTO;
 import com.ipn.mx.ordenservicio.service.OrdenServicioService;
@@ -104,6 +105,29 @@ public class OrdenServicioController {
             @Valid @RequestBody CreateOrUpdateOrdenServicioDTO dto) {
         return ResponseEntity.ok(
                 new MensajeResponse<>("Orden de servicio actualizada correctamente", service.update(id, dto)));
+    }
+
+    // PUT http://localhost:8080/api/v1/gestik/ordenes-servicio/1/tecnicos
+    @PutMapping("/ordenes-servicio/{id}/tecnicos")
+    @Operation(summary = "Asignar técnicos a una orden",
+            description = "Reemplaza la lista completa con empleados activos de cualquier sucursal; vacía quita todos.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Técnicos asignados",
+                    content = @Content(schema = @Schema(implementation = MensajeResponse.class))),
+            @ApiResponse(responseCode = "400", description = "Datos inválidos, id no numérico, empleado no disponible o JSON mal formado",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "404", description = "La orden no existe",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "409", description = "La operación viola una restricción de la base de datos",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "500", description = "Error inesperado",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    })
+    public ResponseEntity<MensajeResponse<OrdenServicioDTO>> asignarTecnicos(
+            @Parameter(description = "Identificador de la orden", example = "1") @PathVariable Integer id,
+            @Valid @RequestBody AsignarTecnicosDTO dto) {
+        return ResponseEntity.ok(
+                new MensajeResponse<>("Técnicos asignados correctamente", service.asignarTecnicos(id, dto)));
     }
 
     // DELETE http://localhost:8080/api/v1/gestik/ordenes-servicio/1

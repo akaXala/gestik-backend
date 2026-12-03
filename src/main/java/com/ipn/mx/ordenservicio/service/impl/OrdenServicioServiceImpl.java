@@ -14,6 +14,7 @@ import com.ipn.mx.empleado.domain.Empleado;
 import com.ipn.mx.empleado.repository.EmpleadoRepository;
 import com.ipn.mx.ordenservicio.domain.OrdenServicio;
 import com.ipn.mx.ordenservicio.domain.OrdenServicioMaterial;
+import com.ipn.mx.ordenservicio.dto.AsignarTecnicosDTO;
 import com.ipn.mx.ordenservicio.dto.CreateOrUpdateMaterialDTO;
 import com.ipn.mx.ordenservicio.dto.CreateOrUpdateOrdenServicioDTO;
 import com.ipn.mx.ordenservicio.dto.OrdenServicioDTO;
@@ -90,6 +91,16 @@ public class OrdenServicioServiceImpl implements OrdenServicioService {
 
     @Override
     @Transactional
+    public OrdenServicioDTO asignarTecnicos(Integer id, AsignarTecnicosDTO dto) {
+        OrdenServicio orden = buscarActiva(id);
+        List<Empleado> tecnicos = dto.idEmpleados().stream().distinct().map(this::buscarTecnicoActivo).toList();
+        orden.getTecnicos().clear();
+        orden.getTecnicos().addAll(tecnicos);
+        return OrdenServicioMapper.convertirADTO(repository.saveAndFlush(orden));
+    }
+
+    @Override
+    @Transactional
     public void delete(Integer id) {
         OrdenServicio orden = buscarActiva(id);
         orden.setActivoOrden(false);
@@ -156,9 +167,13 @@ public class OrdenServicioServiceImpl implements OrdenServicioService {
                 .orElseThrow(() -> new EntityNotFoundException("La orden de servicio " + id + " no existe"));
     }
 
-    private Empleado buscarEmpleadoActivo(Integer id) {
-        Empleado empleado = exigir(empleadoRepository.findById(id).filter(Empleado::getActivoEmpleado),
+    private Empleado buscarTecnicoActivo(Integer id) {
+        return exigir(empleadoRepository.findById(id).filter(Empleado::getActivoEmpleado),
                 "El empleado " + id + " no existe o está inactivo");
+    }
+
+    private Empleado buscarEmpleadoActivo(Integer id) {
+        Empleado empleado = buscarTecnicoActivo(id);
         // RN-08-04: sin sucursal no hay folio
         if (empleado.getSucursal() == null) {
             throw new ReglaNegocioException("El empleado " + id + " no tiene sucursal asignada");
