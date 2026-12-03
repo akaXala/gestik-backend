@@ -31,6 +31,8 @@ import java.util.function.Predicate;
 @RequiredArgsConstructor
 public class ArchivoServiceImpl implements ArchivoService {
 
+    private static final String NO_EXISTE = " no existe";
+
     private final ArchivoRepository repository;
     private final OrdenServicioRepository ordenRepository;
     private final FormatoEntregaRepository entregaRepository;
@@ -127,13 +129,13 @@ public class ArchivoServiceImpl implements ArchivoService {
     private OrdenServicio buscarOrdenActiva(Integer id) {
         return ordenRepository.findById(id)
                 .filter(OrdenServicio::getActivoOrden)
-                .orElseThrow(() -> new EntityNotFoundException("La orden de servicio " + id + " no existe"));
+                .orElseThrow(() -> new EntityNotFoundException("La orden de servicio " + id + NO_EXISTE));
     }
 
     private FormatoEntrega buscarEntregaActiva(Integer id) {
         return entregaRepository.findById(id)
                 .filter(FormatoEntrega::getActivoEntrega)
-                .orElseThrow(() -> new EntityNotFoundException("La entrega " + id + " no existe"));
+                .orElseThrow(() -> new EntityNotFoundException("La entrega " + id + NO_EXISTE));
     }
 
     /** RN-10-04: los archivos de un folio eliminado tampoco existen. */
@@ -141,6 +143,6 @@ public class ArchivoServiceImpl implements ArchivoService {
         return repository.findById(id)
                 .filter(Archivo::getActivoArchivo)
                 .filter(a -> a.getOrden() == null ? a.getEntrega().getActivoEntrega() : a.getOrden().getActivoOrden())
-                .orElseThrow(() -> new EntityNotFoundException("El archivo " + id + " no existe"));
+                .orElseThrow(() -> new EntityNotFoundException("El archivo " + id + NO_EXISTE));
     }
 }
