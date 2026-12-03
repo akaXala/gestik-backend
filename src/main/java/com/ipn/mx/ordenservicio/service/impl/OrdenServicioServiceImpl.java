@@ -35,6 +35,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
 
@@ -43,6 +44,10 @@ import java.util.Optional;
 public class OrdenServicioServiceImpl implements OrdenServicioService {
 
     private static final Sort POR_ID = Sort.by("idOrden");
+    /** RN-08-03: «hoy» es el de México aunque el servidor esté en otra zona. */
+    private static final ZoneId ZONA = ZoneId.of("America/Mexico_City");
+    private static final String NO_EXISTE = " no existe";
+    private static final String NO_DISPONIBLE = " no existe o está inactivo";
 
     private final OrdenServicioRepository repository;
     private final ClienteRepository clienteRepository;
@@ -71,7 +76,7 @@ public class OrdenServicioServiceImpl implements OrdenServicioService {
     @Override
     @Transactional
     public OrdenServicioDTO save(CreateOrUpdateOrdenServicioDTO dto) {
-        if (dto.fechaInstalacion().isBefore(LocalDate.now())) {
+        if (dto.fechaInstalacion().isBefore(LocalDate.now(ZONA))) {
             throw new ReglaNegocioException("La fecha de instalación no puede ser anterior a hoy");
         }
         OrdenServicio orden = OrdenServicio.builder().activoOrden(true).build();
@@ -131,7 +136,7 @@ public class OrdenServicioServiceImpl implements OrdenServicioService {
     /** Resuelve las referencias (RN-08-01 y 02) y reemplaza cabecera e hijos. */
     private void aplicar(OrdenServicio orden, CreateOrUpdateOrdenServicioDTO dto, Empleado responsable) {
         Cliente cliente = exigir(clienteRepository.findById(dto.idCliente()).filter(Cliente::getActivoCliente),
-                "El cliente " + dto.idCliente() + " no existe o está inactivo");
+                "El cliente " + dto.idCliente() + NO_DISPONIBLE);
         orden.setCliente(cliente);
         orden.setDireccion(exigir(
                 direccionRepository.findByIdDireccionAndClienteIdCliente(dto.idDireccion(), dto.idCliente())
@@ -140,15 +145,15 @@ public class OrdenServicioServiceImpl implements OrdenServicioService {
         orden.setEmpleado(responsable);
         orden.setMedioContacto(exigir(
                 medioContactoRepository.findById(dto.idMedioContacto()).filter(MedioContacto::getActivo),
-                "El medio de contacto " + dto.idMedioContacto() + " no existe o está inactivo"));
+                "El medio de contacto " + dto.idMedioContacto() + NO_DISPONIBLE));
         orden.setMetodoPago(exigir(
                 metodoPagoRepository.findById(dto.idMetodo()).filter(MetodoPago::getActivoMetodo),
-                "El método de pago " + dto.idMetodo() + " no existe o está inactivo"));
+                "El método de pago " + dto.idMetodo() + NO_DISPONIBLE));
         orden.setEstatusPago(exigir(estatusPagoRepository.findById(dto.idEstatusPago()),
-                "El estatus de pago " + dto.idEstatusPago() + " no existe"));
+                "El estatus de pago " + dto.idEstatusPago() + NO_EXISTE));
         orden.setDisponibilidad(dto.idDisponibilidad() == null ? null
                 : exigir(disponibilidadRepository.findById(dto.idDisponibilidad()),
-                "La disponibilidad " + dto.idDisponibilidad() + " no existe"));
+                "La disponibilidad " + dto.idDisponibilidad() + NO_EXISTE));
         OrdenServicioMapper.actualizarAPartirDeDTO(orden, dto);
 
         // Se vacían y llenan las mismas colecciones para que orphanRemoval borre las filas anteriores
@@ -166,7 +171,7 @@ public class OrdenServicioServiceImpl implements OrdenServicioService {
     private OrdenServicioMaterial material(CreateOrUpdateMaterialDTO dto, OrdenServicio orden) {
         Producto producto = dto.idProducto() == null ? null
                 : exigir(productoRepository.findById(dto.idProducto()).filter(Producto::getActivoProducto),
-                "El producto " + dto.idProducto() + " no existe o está inactivo");
+                "El producto " + dto.idProducto() + NO_DISPONIBLE);
         return OrdenServicioMaterial.builder().orden(orden).producto(producto).descripcion(dto.descripcion())
                 .cantidad(dto.cantidad()).precioUnitario(dto.precioUnitario()).build();
     }
@@ -185,12 +190,12 @@ public class OrdenServicioServiceImpl implements OrdenServicioService {
     private OrdenServicio buscarActiva(Integer id) {
         return repository.findById(id)
                 .filter(OrdenServicio::getActivoOrden)
-                .orElseThrow(() -> new EntityNotFoundException("La orden de servicio " + id + " no existe"));
+                .orElseThrow(() -> new EntityNotFoundException("La orden de servicio " + id + NO_EXISTE));
     }
 
     private Empleado buscarTecnicoActivo(Integer id) {
         return exigir(empleadoRepository.findById(id).filter(Empleado::getActivoEmpleado),
-                "El empleado " + id + " no existe o está inactivo");
+                "El empleado " + id + NO_DISPONIBLE);
     }
 
     private Empleado buscarEmpleadoActivo(Integer id) {
