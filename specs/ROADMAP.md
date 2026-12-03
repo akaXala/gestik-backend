@@ -15,7 +15,7 @@
 | 07 | [personal](07-personal/spec.md) | CRUD de empleados y usuarios (BCrypt, el hash nunca se expone) | CRUD | Completo | `spec/07-personal` | Verificada |
 | 08 | [ordenes-servicio](08-ordenes-servicio/spec.md) | CRUD de la orden con pantallas, materiales y soportes; `PUT /{id}/tecnicos`; eventos de correo | CRUD, Correo | Completo | `spec/08-ordenes-servicio` | Verificada |
 | 09 | [entregas](09-entregas/spec.md) | CRUD del formato de entrega con detalle, IVA y total, reglas por tipo, evento de correo | CRUD, Correo | Completo | `spec/09-entregas` | Verificada |
-| 10 | archivos | Subida multipart, magic bytes, SHA-256, `BYTEA`, descarga y listado | Archivos 10 | Completo | `spec/10-archivos` | — |
+| 10 | [archivos](10-archivos/spec.md) | Subida multipart, magic bytes, SHA-256, `BYTEA`, descarga y listado | Archivos 10 | Completo | `spec/10-archivos` | Aprobada |
 | 11 | seguridad | **Preguntar antes.** HTTP Basic + BCrypt + roles + `/auth/me` | Extra | Completo | `spec/11-seguridad` | — |
 | 12 | cierre | README, `docs/ACCESOS.md`, Swagger completo, limpieza y tag `v2.0-segundo-avance` | Código y accesos 10, Calidad 5 | Completo | `spec/12-cierre` | — |
 
