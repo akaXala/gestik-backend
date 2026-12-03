@@ -9,7 +9,7 @@ Un commit por tarea; antes de cada commit, `./mvnw -q verify`. Sin `Co-Authored-
 - [x] T05 Verificar CA-10-01…07 en local
 - [x] T06 Verificar CA-10-08 en Docker → `docs(spec): verificación local y Docker de los archivos [spec-10]`
 - [x] T07 Push, Pull Request a `main` y merge
-- [ ] T08 Verificar CA-10-09 en Render, estado `Verificada` y `ROADMAP.md` (rama corta + PR)
+- [x] T08 Verificar CA-10-09 en Render, estado `Verificada` y `ROADMAP.md` (rama corta + PR)
 
 ## Resultado de la verificación
 | CA | Resultado | Evidencia (comando / respuesta) |
@@ -22,6 +22,7 @@ Un commit por tarea; antes de cada commit, `./mvnw -q verify`. Sin `Co-Authored-
 | CA-10-06 | OK | `DELETE` → 204 → 404; folio inexistente o eliminado → 404 |
 | CA-10-07 | OK | `/v3/api-docs`: 6 operaciones con sus códigos; las subidas declaran `multipart/form-data` con `archivo` binario. No se pulsó «Try it out» en el navegador |
 | CA-10-08 | OK | `docker run --env-file .env`: subir, listar, descargar (hash igual), 413, 400, eliminar → 404 |
+| CA-10-09 | OK | Render, tras el merge de #17: health `UP`; subir JPEG a la orden 1 y PDF de 1 MB a la entrega 1, listar, descargar con el mismo hash, 413 con más de 5 MB, 400 con texto, eliminar → 404; 6 operaciones en `/v3/api-docs` (10 de 10) |
 
 CA-10-02…07: 39 comprobaciones HTTP contra el perfil `local`, sin fallos ni líneas `ERROR` o nombres de archivo en el log.
 

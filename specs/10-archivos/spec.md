@@ -1,5 +1,5 @@
 # Spec 10 — Archivos de órdenes y entregas (subida, procesamiento, almacenamiento y descarga)
-**Estado:** Implementada · **Rúbrica:** Gestión de archivos (10), Swagger UI (10) · **Depende de:** Specs 01, 07, 08 y 09
+**Estado:** Verificada · **Rúbrica:** Gestión de archivos (10), Swagger UI (10) · **Depende de:** Specs 01, 07, 08 y 09
 
 ## Objetivo
 Adjuntar comprobantes (fotos o PDF) a una orden de servicio o a una entrega, validarlos, guardarlos en la base de datos (el disco de Render es efímero) y recuperarlos.
