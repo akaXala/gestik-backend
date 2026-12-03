@@ -1,5 +1,5 @@
 # Spec 09 — Entregas (formato de entrega con detalle, IVA y correo)
-**Estado:** Aprobada · **Rúbrica:** Lógica de negocio con CRUD de todas las entidades (15), Correo SMTP automático (10), Swagger UI (10) · **Depende de:** Specs 01, 03, 04, 05, 06, 07 y 08
+**Estado:** Implementada · **Rúbrica:** Lógica de negocio con CRUD de todas las entidades (15), Correo SMTP automático (10), Swagger UI (10) · **Depende de:** Specs 01, 03, 04, 05, 06, 07 y 08
 
 ## Objetivo
 Registrar la venta y entrega de productos a domicilio, por envío o en sucursal. La BD asigna el folio según la sucursal del vendedor y suma el detalle; la API calcula IVA y total, y el cliente recibe un correo.
