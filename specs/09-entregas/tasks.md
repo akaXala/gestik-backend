@@ -9,7 +9,7 @@ Un commit por tarea; antes de cada commit, `./mvnw -q verify`. Sin `Co-Authored-
 - [x] T05 Verificar CA-09-01…08 en local
 - [x] T06 Verificar CA-09-09 en Docker → `docs(spec): verificación local y Docker de las entregas [spec-09]`
 - [x] T07 Push, Pull Request a `main` y merge
-- [ ] T08 Verificar CA-09-10 en Render, estado `Verificada` y `ROADMAP.md` (rama corta + PR)
+- [x] T08 Verificar CA-09-10 en Render, estado `Verificada` y `ROADMAP.md` (rama corta + PR)
 
 ## Resultado de la verificación
 | CA | Resultado | Evidencia (comando / respuesta) |
@@ -23,6 +23,7 @@ Un commit por tarea; antes de cada commit, `./mvnw -q verify`. Sin `Co-Authored-
 | CA-09-07 | OK | Log: «Se omite el correo «Entrega TX-0010»» (cliente sin correo) y «Correo enviado» (ejemplo de Swagger). Bandeja: flujo posterior |
 | CA-09-08 | OK | `/v3/api-docs`: 5 operaciones con sus códigos; el ejemplo del esquema crea una entrega |
 | CA-09-09 | OK | `docker run --env-file .env`: crear (`TX-0013`), consultar, eliminar → 404; listado y 5 operaciones |
+| CA-09-10 | OK | Render, tras el merge de #15: health `UP`; crear (`TX-0014`, total 220.43) → 201, consultar → 200, eliminar → 204 → 404; listado TX-0003, PL-0002, TX-0004 con TX-0003 en 399.97 / 88.00 / 637.97; 5 operaciones en `/v3/api-docs` |
 
 CA-09-02…08: 47 comprobaciones HTTP contra el perfil `local`, sin fallos.
 
