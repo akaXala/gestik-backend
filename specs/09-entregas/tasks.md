@@ -8,7 +8,7 @@ Un commit por tarea; antes de cada commit, `./mvnw -q verify`. Sin `Co-Authored-
 - [x] T04 Análisis de Sonar: 0 issues abiertos (la cobertura se ignora)
 - [x] T05 Verificar CA-09-01…08 en local
 - [x] T06 Verificar CA-09-09 en Docker → `docs(spec): verificación local y Docker de las entregas [spec-09]`
-- [ ] T07 Push, Pull Request a `main` y merge
+- [x] T07 Push, Pull Request a `main` y merge
 - [ ] T08 Verificar CA-09-10 en Render, estado `Verificada` y `ROADMAP.md` (rama corta + PR)
 
 ## Resultado de la verificación
