@@ -6,10 +6,10 @@ Un commit por tarea; antes de cada commit, `./mvnw -q verify`. Sin `Co-Authored-
 - [x] T02 CRUD con hijos, reglas, Swagger y pruebas del servicio (RF-08-01…04, 06, 07, 10, RN-08-01…06, 08) → `feat(orden): CRUD de órdenes de servicio con folio y totales de la BD [spec-08]`
 - [x] T03 `PUT /{id}/tecnicos` con Swagger y pruebas (RF-08-05) → `feat(orden): asignación de técnicos a la orden [spec-08]`
 - [x] T04 Eventos y correos a cliente y técnicos, con pruebas (RF-08-08, 09, RN-08-07) → `feat(notificacion): correos de orden creada y técnicos asignados [spec-08]`
-- [ ] T05 Análisis de Sonar: 0 issues abiertos y Quality Gate `OK`
+- [x] T05 Análisis de Sonar: 0 issues abiertos y Quality Gate `OK`
 - [x] T06 Verificar CA-08-01…09 en local
 - [x] T07 Verificar CA-08-10 en Docker → `docs(spec): verificación local y Docker de las órdenes [spec-08]`
-- [ ] T08 Push y Pull Request a `main`; **pedir confirmación** antes de mergear
+- [x] T08 Push y Pull Request a `main`; **pedir confirmación** antes de mergear
 - [ ] T09 Verificar CA-08-11 en Render, estado `Verificada` y `ROADMAP.md`
 
 ## Resultado de la verificación
@@ -22,10 +22,10 @@ Un commit por tarea; antes de cada commit, `./mvnw -q verify`. Sin `Co-Authored-
 | CA-08-05 | OK | `PUT` → totales recalculados (también al cambiar solo la tasa), folio, fecha y técnicos intactos, sin huérfanos; responsable de otra sucursal → 400 |
 | CA-08-06 | OK | Repetidos cuentan una vez; inactivo, inexistente, omitida o nulo → 400; vacía limpia; orden 99999 → 404 |
 | CA-08-07 | OK | `DELETE` → 204; `GET`, `PUT` y `DELETE` posteriores → 404; fuera del listado |
-| CA-08-08 | Pendiente de bandeja | Log: «Correo enviado» (cliente y técnico con correo) y «Se omite» (sin correo). Falta que el equipo confirme la llegada |
+| CA-08-08 | Parcial | Log: «Correo enviado» (cliente y técnico con correo) y «Se omite» (sin correo). La llegada a la bandeja se probará en un flujo posterior (decisión del usuario) |
 | CA-08-09 | OK | `/v3/api-docs`: 6 operaciones con sus códigos; el ejemplo del esquema crea una orden |
 | CA-08-10 | OK | `docker build` y `docker run --env-file .env`: listado, crear (`TX-0008`), consultar, eliminar → 404 |
 
 CA-08-02…09: 50 comprobaciones HTTP contra el perfil `local`, sin fallos ni líneas `ERROR` en el log.
 
-**Sonar:** 3 issues corregidos (`java:S1192` ×2 y `java:S8688` en el servicio de órdenes); 0 abiertos. El Quality Gate sigue en `ERROR` solo por `new_coverage` = 0 % (el proyecto no genera reporte de cobertura).
+**Sonar:** 3 issues corregidos (`java:S1192` ×2 y `java:S8688` en el servicio de órdenes); 0 abiertos. El Quality Gate sigue en `ERROR` solo por `new_coverage` = 0 % (el proyecto no genera reporte de cobertura). Por decisión del usuario, la condición del 80 % se ignora.
