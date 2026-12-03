@@ -1,6 +1,7 @@
 package com.ipn.mx.config;
 
 import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.media.MediaType;
 import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.stereotype.Component;
@@ -25,25 +26,29 @@ public class EjemplosErrorCustomizer implements OpenApiCustomizer {
         if (openApi.getPaths() == null) {
             return;
         }
-        openApi.getPaths().forEach((ruta, item) -> item.readOperationsMap().forEach((metodo, operacion) -> {
-            if (operacion.getResponses() == null) {
+        openApi.getPaths().forEach((ruta, item) ->
+                item.readOperations().forEach(operacion -> documentarErrores(ruta, operacion)));
+    }
+
+    /** Asigna el ejemplo a cada respuesta de la operación cuyo esquema sea {@code ErrorResponse}. */
+    private static void documentarErrores(String ruta, Operation operacion) {
+        if (operacion.getResponses() == null) {
+            return;
+        }
+        boolean conCuerpo = operacion.getRequestBody() != null;
+        operacion.getResponses().forEach((codigo, respuesta) -> {
+            Map<String, Object> ejemplo = ejemplo(codigo, ruta, conCuerpo);
+            if (ejemplo == null || respuesta.getContent() == null) {
                 return;
             }
-            boolean conCuerpo = operacion.getRequestBody() != null;
-            operacion.getResponses().forEach((codigo, respuesta) -> {
-                if (respuesta.getContent() == null) {
-                    return;
-                }
-                for (MediaType tipo : respuesta.getContent().values()) {
-                    if (tipo.getSchema() != null && REF_ERROR.equals(tipo.getSchema().get$ref())) {
-                        Map<String, Object> ejemplo = ejemplo(codigo, ruta, conCuerpo);
-                        if (ejemplo != null) {
-                            tipo.setExample(ejemplo);
-                        }
-                    }
-                }
-            });
-        }));
+            respuesta.getContent().values().stream()
+                    .filter(EjemplosErrorCustomizer::esError)
+                    .forEach(tipo -> tipo.setExample(ejemplo));
+        });
+    }
+
+    private static boolean esError(MediaType tipo) {
+        return tipo.getSchema() != null && REF_ERROR.equals(tipo.getSchema().get$ref());
     }
 
     private static Map<String, Object> ejemplo(String codigo, String ruta, boolean conCuerpo) {
