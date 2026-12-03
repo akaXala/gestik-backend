@@ -1,5 +1,6 @@
 package com.ipn.mx.notificacion;
 
+import com.ipn.mx.notificacion.event.EntregaCreadaEvent;
 import com.ipn.mx.notificacion.event.NotificacionPruebaEvent;
 import com.ipn.mx.notificacion.event.OrdenServicioCreadaEvent;
 import com.ipn.mx.notificacion.event.TecnicosAsignadosEvent;
@@ -62,6 +63,24 @@ public class NotificacionListener {
                     Objects.requireNonNullElse(evento.observaciones(), "ninguna"));
             enviar(tecnico.correo(), "Instalación asignada " + evento.folio(), "Instalación asignada", mensaje);
         }
+    }
+
+    @Async
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void alCrearEntrega(EntregaCreadaEvent evento) {
+        String mensaje = """
+                Hola %s, registramos tu entrega.
+                Folio: %s
+                Tipo: %s
+                Fecha de entrega: %s
+                Destino: %s
+                Productos:
+                %s
+                Total: $%s
+                Saldo pendiente: $%s""".formatted(evento.nombreCliente(), evento.folio(), evento.tipo(),
+                FECHA.format(evento.fechaEntrega()), evento.destino(), String.join("\n", evento.productos()),
+                evento.total(), evento.saldo());
+        enviar(evento.correoCliente(), "Entrega " + evento.folio(), "Entrega registrada", mensaje);
     }
 
     /** RN-08-07: sin correo registrado no hay nada que enviar. */

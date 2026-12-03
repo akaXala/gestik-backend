@@ -9,6 +9,7 @@ import com.ipn.mx.catalogo.sucursal.domain.Sucursal;
 import com.ipn.mx.catalogo.sucursal.repository.SucursalRepository;
 import com.ipn.mx.cliente.domain.Cliente;
 import com.ipn.mx.cliente.domain.Direccion;
+import com.ipn.mx.cliente.mapper.DireccionMapper;
 import com.ipn.mx.cliente.repository.ClienteRepository;
 import com.ipn.mx.cliente.repository.DireccionRepository;
 import com.ipn.mx.empleado.domain.Empleado;
@@ -22,12 +23,14 @@ import com.ipn.mx.entrega.dto.EntregaDTO;
 import com.ipn.mx.entrega.mapper.EntregaMapper;
 import com.ipn.mx.entrega.repository.FormatoEntregaRepository;
 import com.ipn.mx.entrega.service.EntregaService;
+import com.ipn.mx.notificacion.event.EntregaCreadaEvent;
 import com.ipn.mx.producto.domain.Producto;
 import com.ipn.mx.producto.repository.ProductoRepository;
 import com.ipn.mx.utilerias.exception.ReglaNegocioException;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -58,6 +61,7 @@ public class EntregaServiceImpl implements EntregaService {
     private final SucursalRepository sucursalRepository;
     private final ProductoRepository productoRepository;
     private final EntityManager entityManager;
+    private final ApplicationEventPublisher publicador;
 
     @Override
     @Transactional(readOnly = true)
@@ -77,7 +81,9 @@ public class EntregaServiceImpl implements EntregaService {
         validarFecha(dto, LocalDate.now(ZONA));
         FormatoEntrega entrega = FormatoEntrega.builder().activoEntrega(true).build();
         aplicar(entrega, dto, buscarVendedor(dto.idVendedor()));
-        return EntregaMapper.convertirADTO(guardar(entrega));
+        FormatoEntrega guardada = guardar(entrega);
+        publicador.publishEvent(eventoDeCreacion(guardada));
+        return EntregaMapper.convertirADTO(guardada);
     }
 
     @Override
@@ -101,6 +107,16 @@ public class EntregaServiceImpl implements EntregaService {
         FormatoEntrega entrega = buscarActiva(id);
         entrega.setActivoEntrega(false);
         repository.saveAndFlush(entrega);
+    }
+
+    private static EntregaCreadaEvent eventoDeCreacion(FormatoEntrega e) {
+        String destino = e.getTipoEntrega() == TipoEntrega.Sucursal
+                ? e.getSucursalEntrega().getNombre()
+                : DireccionMapper.textoDireccion(e.getDireccion());
+        return new EntregaCreadaEvent(e.getCliente().getCorreo(), e.getCliente().getNombre(), e.getFolio(),
+                e.getTipoEntrega().name(), e.getFechaEntrega(), destino,
+                e.getDetalle().stream().map(d -> d.getCantidad() + " x " + d.getDescripcion()).toList(),
+                e.getTotal(), e.getTotal().subtract(e.getAnticipo()));
     }
 
     private static void validarFecha(CreateOrUpdateEntregaDTO dto, LocalDate minima) {

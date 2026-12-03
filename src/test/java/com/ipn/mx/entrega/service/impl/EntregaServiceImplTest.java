@@ -20,6 +20,7 @@ import com.ipn.mx.entrega.dto.CreateOrUpdateDetalleDTO;
 import com.ipn.mx.entrega.dto.CreateOrUpdateEntregaDTO;
 import com.ipn.mx.entrega.dto.EntregaDTO;
 import com.ipn.mx.entrega.repository.FormatoEntregaRepository;
+import com.ipn.mx.notificacion.event.EntregaCreadaEvent;
 import com.ipn.mx.producto.repository.ProductoRepository;
 import com.ipn.mx.utilerias.exception.ReglaNegocioException;
 import jakarta.persistence.EntityManager;
@@ -32,6 +33,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -59,6 +61,7 @@ class EntregaServiceImplTest {
     @Mock private SucursalRepository sucursalRepository;
     @Mock private ProductoRepository productoRepository;
     @Mock private EntityManager entityManager;
+    @Mock private ApplicationEventPublisher publicador;
     @InjectMocks private EntregaServiceImpl service;
 
     private final Cliente cliente = Cliente.builder().idCliente(1).nombre("Carlos").activoCliente(true).build();
@@ -90,6 +93,7 @@ class EntregaServiceImplTest {
 
         assertThat(creada.iva()).isEqualByComparingTo("88.00");
         assertThat(creada.total()).isEqualByComparingTo("637.97");
+        verify(publicador).publishEvent(any(EntregaCreadaEvent.class));
     }
 
     @Test
