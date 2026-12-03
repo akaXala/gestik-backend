@@ -7,11 +7,25 @@ Un commit por tarea; antes de cada commit, `./mvnw -q verify`. Sin `Co-Authored-
 - [x] T03 `PUT /{id}/tecnicos` con Swagger y pruebas (RF-08-05) → `feat(orden): asignación de técnicos a la orden [spec-08]`
 - [x] T04 Eventos y correos a cliente y técnicos, con pruebas (RF-08-08, 09, RN-08-07) → `feat(notificacion): correos de orden creada y técnicos asignados [spec-08]`
 - [ ] T05 Análisis de Sonar: 0 issues abiertos y Quality Gate `OK`
-- [ ] T06 Verificar CA-08-01…09 en local
-- [ ] T07 Verificar CA-08-10 en Docker → `docs(spec): verificación local y Docker de las órdenes [spec-08]`
+- [x] T06 Verificar CA-08-01…09 en local
+- [x] T07 Verificar CA-08-10 en Docker → `docs(spec): verificación local y Docker de las órdenes [spec-08]`
 - [ ] T08 Push y Pull Request a `main`; **pedir confirmación** antes de mergear
 - [ ] T09 Verificar CA-08-11 en Render, estado `Verificada` y `ROADMAP.md`
 
 ## Resultado de la verificación
 | CA | Resultado | Evidencia (comando / respuesta) |
 |---|---|---|
+| CA-08-01 | OK | `./mvnw -q verify` sin variables ni BD → exit 0 |
+| CA-08-02 | OK | `GET /ordenes-servicio` → TX-0001, PL-0001, TX-0002; TX-0001: 2589.97 / 366.40 / 2956.37 con hijos y técnicos |
+| CA-08-03 | OK | `POST` → 201 `TX-NNNN`: 1600.54 / 168.09 / 1768.63, saldo 1668.63; responsable de Plutarco y sin conceptos → `PL-NNNN`, total 0 |
+| CA-08-04 | OK | 18 casos inválidos → 400; `folio_ultimo` y número de órdenes sin cambio (`psql`) |
+| CA-08-05 | OK | `PUT` → totales recalculados (también al cambiar solo la tasa), folio, fecha y técnicos intactos, sin huérfanos; responsable de otra sucursal → 400 |
+| CA-08-06 | OK | Repetidos cuentan una vez; inactivo, inexistente, omitida o nulo → 400; vacía limpia; orden 99999 → 404 |
+| CA-08-07 | OK | `DELETE` → 204; `GET`, `PUT` y `DELETE` posteriores → 404; fuera del listado |
+| CA-08-08 | Pendiente de bandeja | Log: «Correo enviado» (cliente y técnico con correo) y «Se omite» (sin correo). Falta que el equipo confirme la llegada |
+| CA-08-09 | OK | `/v3/api-docs`: 6 operaciones con sus códigos; el ejemplo del esquema crea una orden |
+| CA-08-10 | OK | `docker build` y `docker run --env-file .env`: listado, crear (`TX-0008`), consultar, eliminar → 404 |
+
+CA-08-02…09: 50 comprobaciones HTTP contra el perfil `local`, sin fallos ni líneas `ERROR` en el log.
+
+**Sonar:** 3 issues corregidos (`java:S1192` ×2 y `java:S8688` en el servicio de órdenes); 0 abiertos. El Quality Gate sigue en `ERROR` solo por `new_coverage` = 0 % (el proyecto no genera reporte de cobertura).
