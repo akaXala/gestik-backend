@@ -28,7 +28,3 @@ curl -u profesor https://gestik-backend.onrender.com/api/v1/gestik/clientes
 ```bash
 psql "host=<host> port=5433 dbname=gestik user=profesor sslmode=require"
 ```
-
-## Nota para el equipo
-
-El usuario `profesor` de la aplicación no está en `db/gestik.sql`. Si se vuelve a ejecutar el script, hay que crearlo de nuevo por la API y volver a cambiar las contraseñas de los usuarios sembrados.
