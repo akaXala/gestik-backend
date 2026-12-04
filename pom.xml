@@ -12,7 +12,7 @@
     <artifactId>gestik-backend</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>gestik-backend</name>
-    <description>gestik-backend</description>
+    <description>API REST del gestor de folios de servicio y entrega GESTIK</description>
     <url/>
     <licenses>
         <license/>
