@@ -1,5 +1,5 @@
 # Spec 11 — Seguridad (autenticación y permisos por rol)
-**Estado:** En implementación · **Rúbrica:** Extra (aprobado por el usuario); toca Swagger UI y Despliegue · **Depende de:** Specs 02 a 10
+**Estado:** Implementada · **Rúbrica:** Extra (aprobado por el usuario); toca Swagger UI y Despliegue · **Depende de:** Specs 02 a 10
 
 ## Objetivo
 Cerrar la API pública: solo el personal con usuario activo puede usarla, y cada rol hace únicamente lo que le corresponde.
@@ -65,5 +65,5 @@ JWT, OAuth, formulario de login, recuperación o cambio propio de contraseña, b
 - **S2:** No se cambia el esquema ni el DML.
 - **S3:** No se impide que el administrador se dé de baja a sí mismo; se recuperaría desde la BD.
 - **S4:** La rama `spec/11-seguridad` es solo local hasta que todo funcione; si no, se descarta (decisión del usuario).
-- **S5:** El profesor usa un usuario propio de la aplicación (`profesor`, rol Administrador), creado por la API; no se añade al script. Las credenciales se guardan en `docs/accesos.local.md`, ignorado por git (decisión del usuario).
+- **S5:** El profesor usa un usuario propio de la aplicación (`profesor`, rol Administrador), creado por la API; no se añade al script. Sus credenciales se guardan en `docs/accesos.local.md`, ignorado por git (decisión del usuario).
 - **S6:** El usuario aprobó la spec y pidió implementar hasta dejarla lista para probar; el plan se escribió sin una pausa de aprobación aparte.
