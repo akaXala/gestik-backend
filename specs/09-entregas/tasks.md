@@ -28,3 +28,5 @@ Un commit por tarea; antes de cada commit, `./mvnw -q verify`. Sin `Co-Authored-
 CA-09-02…08: 47 comprobaciones HTTP contra el perfil `local`, sin fallos.
 
 **Sonar:** 0 issues abiertos. Aceptados 3 `java:S115` en `TipoEntrega` (las constantes deben coincidir con el enum de la BD). La cobertura se ignora.
+
+**Recorrido en Render (2026-12-03):** sobre la BD recién recreada con `db/gestik.sql`, el usuario confirmó que todo funcionó: llegó a una bandeja real el correo de la entrega creada (completa CA-09-07).
