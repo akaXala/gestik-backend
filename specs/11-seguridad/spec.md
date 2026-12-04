@@ -1,5 +1,5 @@
 # Spec 11 — Seguridad (autenticación y permisos por rol)
-**Estado:** Implementada · **Rúbrica:** Extra (aprobado por el usuario); toca Swagger UI y Despliegue · **Depende de:** Specs 02 a 10
+**Estado:** Verificada · **Rúbrica:** Extra (aprobado por el usuario); toca Swagger UI y Despliegue · **Depende de:** Specs 02 a 10
 
 ## Objetivo
 Cerrar la API pública: solo el personal con usuario activo puede usarla, y cada rol hace únicamente lo que le corresponde.
