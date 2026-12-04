@@ -1,5 +1,5 @@
 # Spec 12 — Cierre y entrega
-**Estado:** En implementación · **Rúbrica:** Código fuente y accesos (10), Calidad y Git (5), Swagger (10), Despliegue (15) · **Depende de:** Specs 01 a 11
+**Estado:** Implementada · **Rúbrica:** Código fuente y accesos (10), Calidad y Git (5), Swagger (10), Despliegue (15) · **Depende de:** Specs 01 a 11
 
 ## Objetivo
 Dejar el repositorio y la URL pública listos para que el profesor los revise y pruebe sin ayuda del equipo, y marcar la versión entregada.
