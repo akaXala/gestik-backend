@@ -446,7 +446,7 @@ INSERT INTO productos (nombre, precio, id_categoria) VALUES
 	('INST. LED 60" a 75"', 1000.00, 6)
 	;
 
--- Contraseñas: hashes BCrypt (costo 10). La contraseña de prueba está en docs/ACCESOS.md.
+-- Contraseñas: hashes BCrypt (costo 10) de prueba; las vigentes no se documentan en el repositorio (docs/ACCESOS.md).
 INSERT INTO usuarios (nombre_usuario, password_hash, id_rol) VALUES
     -- Sucursal Texcoco
     ('jperezp',     '$2b$10$3QeawXBktXWd7rh4u.6/ke5BVz4DgqqA2ImOxS8tHxfHN9/AaLj2O', 2),
