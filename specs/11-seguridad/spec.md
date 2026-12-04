@@ -1,5 +1,5 @@
 # Spec 11 — Seguridad (autenticación y permisos por rol)
-**Estado:** Borrador · **Rúbrica:** Extra (aprobado por el usuario); toca Swagger UI y Despliegue · **Depende de:** Specs 02 a 10
+**Estado:** En implementación · **Rúbrica:** Extra (aprobado por el usuario); toca Swagger UI y Despliegue · **Depende de:** Specs 02 a 10
 
 ## Objetivo
 Cerrar la API pública: solo el personal con usuario activo puede usarla, y cada rol hace únicamente lo que le corresponde.
@@ -13,7 +13,7 @@ Cerrar la API pública: solo el personal con usuario activo puede usarla, y cada
 ## Requisitos funcionales
 - **RF-11-01:** Todo `/api/v1/**` DEBE exigir HTTP Basic con un usuario de la tabla `usuarios`, validando la contraseña contra su hash BCrypt.
 - **RF-11-02:** `/actuator/health`, Swagger UI y el JSON de OpenAPI DEBEN seguir públicos.
-- **RF-11-03:** `GET /api/v1/gestik/auth/me` DEBE devolver `idUsuario`, `nombreUsuario` y `rol` del usuario autenticado, sin el hash.
+- **RF-11-03:** `GET /api/v1/gestik/auth/me` DEBE devolver el `UsuarioDTO` del usuario autenticado (`idUsuario`, `nombreUsuario`, `idRol`, `nombreRol`), sin el hash.
 - **RF-11-04:** El sistema DEBE autorizar según el rol, con la matriz de abajo.
 - **RF-11-05:** 401 y 403 DEBEN responder con el formato `ErrorResponse`, en español.
 - **RF-11-06:** Swagger DEBE tener el botón *Authorize* y documentar 401 y 403 en los endpoints protegidos.
@@ -42,7 +42,7 @@ Cerrar la API pública: solo el personal con usuario activo puede usarla, y cada
 ## Contrato de la API
 | Método | Ruta | Entrada | Respuesta OK | Errores |
 |---|---|---|---|---|
-| GET | `/api/v1/gestik/auth/me` | cabecera `Authorization: Basic` | 200 `{ idUsuario, nombreUsuario, rol }` | 401 |
+| GET | `/api/v1/gestik/auth/me` | cabecera `Authorization: Basic` | 200 `UsuarioDTO` | 401 |
 | (todos) | `/api/v1/**` | cabecera `Authorization: Basic` | igual que hoy | además 401 y 403 |
 
 ## Criterios de aceptación
@@ -65,3 +65,5 @@ JWT, OAuth, formulario de login, recuperación o cambio propio de contraseña, b
 - **S2:** No se cambia el esquema ni el DML.
 - **S3:** No se impide que el administrador se dé de baja a sí mismo; se recuperaría desde la BD.
 - **S4:** La rama `spec/11-seguridad` es solo local hasta que todo funcione; si no, se descarta (decisión del usuario).
+- **S5:** El profesor usa un usuario propio de la aplicación (`profesor`, rol Administrador), creado por la API; no se añade al script. Las credenciales se guardan en `docs/accesos.local.md`, ignorado por git (decisión del usuario).
+- **S6:** El usuario aprobó la spec y pidió implementar hasta dejarla lista para probar; el plan se escribió sin una pausa de aprobación aparte.
