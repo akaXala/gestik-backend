@@ -46,6 +46,14 @@ public class UsuarioServiceImpl implements UsuarioService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public UsuarioDTO findByNombre(String nombreUsuario) {
+        return repository.findByNombreUsuario(nombreUsuario)
+                .map(UsuarioMapper::convertirADTO)
+                .orElseThrow(() -> new EntityNotFoundException("El usuario " + nombreUsuario + " no existe"));
+    }
+
+    @Override
     @Transactional
     public UsuarioDTO save(CreateUsuarioDTO dto) {
         Rol rol = buscarRolActivo(dto.idRol());

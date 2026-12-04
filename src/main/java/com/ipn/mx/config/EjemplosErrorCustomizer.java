@@ -2,7 +2,10 @@ package com.ipn.mx.config;
 
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
+import io.swagger.v3.oas.models.media.Content;
 import io.swagger.v3.oas.models.media.MediaType;
+import io.swagger.v3.oas.models.media.Schema;
+import io.swagger.v3.oas.models.responses.ApiResponse;
 import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.stereotype.Component;
 
@@ -26,8 +29,27 @@ public class EjemplosErrorCustomizer implements OpenApiCustomizer {
         if (openApi.getPaths() == null) {
             return;
         }
-        openApi.getPaths().forEach((ruta, item) ->
-                item.readOperations().forEach(operacion -> documentarErrores(ruta, operacion)));
+        openApi.getPaths().forEach((ruta, item) -> item.readOperations().forEach(operacion -> {
+            documentarSeguridad(ruta, operacion);
+            documentarErrores(ruta, operacion);
+        }));
+    }
+
+    /** Toda la API exige credenciales: 401 y 403 se agregan aquí para no repetirlos en cada controller. */
+    private static void documentarSeguridad(String ruta, Operation operacion) {
+        if (operacion.getResponses() == null) {
+            return;
+        }
+        operacion.getResponses().addApiResponse("401", respuestaError("Credenciales ausentes o inválidas"));
+        // /auth/me lo puede usar cualquier usuario autenticado
+        if (!ruta.endsWith("/auth/me")) {
+            operacion.getResponses().addApiResponse("403", respuestaError("El rol no tiene permiso"));
+        }
+    }
+
+    private static ApiResponse respuestaError(String descripcion) {
+        return new ApiResponse().description(descripcion).content(new Content()
+                .addMediaType("*/*", new MediaType().schema(new Schema<>().$ref(REF_ERROR))));
     }
 
     /** Asigna el ejemplo a cada respuesta de la operación cuyo esquema sea {@code ErrorResponse}. */
@@ -55,6 +77,9 @@ public class EjemplosErrorCustomizer implements OpenApiCustomizer {
         // {id}, {idOrden}… → 5, para que el ejemplo parezca una ruta real
         String rutaEjemplo = ruta.replaceAll("\\{[^}]+}", "5");
         return switch (codigo) {
+            case "401" -> armar(401, "Unauthorized", "Credenciales ausentes o inválidas", List.of(), rutaEjemplo);
+            case "403" -> armar(403, "Forbidden", "Tu rol no tiene permiso para esta operación", List.of(),
+                    rutaEjemplo);
             case "400" -> conCuerpo
                     ? armar(400, "Bad Request", "Datos inválidos",
                             List.of("El campo nombre no puede estar vacío"), rutaEjemplo)

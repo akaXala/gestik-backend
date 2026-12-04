@@ -4,6 +4,7 @@ import com.ipn.mx.notificacion.controller.NotificacionController;
 import com.ipn.mx.notificacion.service.NotificacionService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -18,6 +19,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(NotificacionController.class)
+@AutoConfigureMockMvc(addFilters = false)
 class NotificacionControllerTest {
 
     private static final String RUTA = "/api/v1/gestik/notificaciones/prueba";

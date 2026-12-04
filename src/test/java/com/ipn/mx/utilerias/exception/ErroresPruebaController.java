@@ -14,7 +14,7 @@ import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 /** Controller solo de pruebas: lanza cada excepción para comprobar el GlobalExceptionHandler. */
 @RestController
-class ErroresPruebaController {
+public class ErroresPruebaController {
 
     record SolicitudPrueba(@NotBlank(message = "no puede estar vacío") String nombre) {
     }

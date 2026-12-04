@@ -1,8 +1,11 @@
 package com.ipn.mx.config;
 
+import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Contact;
 import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.security.SecurityRequirement;
+import io.swagger.v3.oas.models.security.SecurityScheme;
 import io.swagger.v3.oas.models.servers.Server;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -15,6 +18,8 @@ import java.util.List;
  */
 @Configuration
 public class OpenApiConfig {
+
+    private static final String ESQUEMA = "basicAuth";
 
     @Value("${app.url-render}")
     private String urlRender;
@@ -35,8 +40,13 @@ public class OpenApiConfig {
                         .title("GESTIK API")
                         .version("2.0.0")
                         .description("API REST del sistema gestor de folios de servicio (instalación de pantallas) "
-                                + "y de entrega para una MiPyME con las sucursales Texcoco (TX) y Plutarco (PL).")
+                                + "y de entrega para una MiPyME con las sucursales Texcoco (TX) y Plutarco (PL). "
+                                + "Para probar los endpoints pulsa «Authorize» con un usuario de la aplicación; "
+                                + "las credenciales se entregan por separado.")
                         .contact(new Contact().name("Arath Jiménez Xala y Karina Pozos Cabrera - ESCOM-IPN, grupo 7CM2")))
-                .servers(servidores);
+                .servers(servidores)
+                .components(new Components().addSecuritySchemes(ESQUEMA,
+                        new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("basic")))
+                .addSecurityItem(new SecurityRequirement().addList(ESQUEMA));
     }
 }

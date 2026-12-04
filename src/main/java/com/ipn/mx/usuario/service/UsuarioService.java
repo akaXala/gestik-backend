@@ -13,6 +13,9 @@ public interface UsuarioService {
 
     UsuarioDTO findById(Integer id);
 
+    /** Datos del usuario con sesión iniciada. */
+    UsuarioDTO findByNombre(String nombreUsuario);
+
     UsuarioDTO save(CreateUsuarioDTO dto);
 
     /** Sin contraseña en {@code dto} se conserva la actual. */

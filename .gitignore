@@ -35,3 +35,6 @@ build/
 ### Secretos ###
 .env
 application-local.properties
+
+### Accesos solo locales
+*.local.md

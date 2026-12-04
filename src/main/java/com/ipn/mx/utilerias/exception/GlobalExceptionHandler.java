@@ -9,6 +9,8 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -30,6 +32,19 @@ import java.util.List;
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    // 401 y 403 nacen en los filtros de seguridad, que delegan aquí
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ErrorResponse> handleNoAutenticado(AuthenticationException ex, HttpServletRequest request) {
+        log.warn("Autenticación rechazada en {}", request.getRequestURI());
+        return respuesta(HttpStatus.UNAUTHORIZED, null, "Credenciales ausentes o inválidas", List.of(), request);
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ErrorResponse> handleSinPermiso(AccessDeniedException ex, HttpServletRequest request) {
+        log.warn("Acceso denegado en {} {}", request.getMethod(), request.getRequestURI());
+        return respuesta(HttpStatus.FORBIDDEN, null, "Tu rol no tiene permiso para esta operación", List.of(), request);
+    }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidacion(MethodArgumentNotValidException ex, HttpServletRequest request) {
