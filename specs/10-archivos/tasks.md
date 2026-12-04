@@ -27,3 +27,5 @@ Un commit por tarea; antes de cada commit, `./mvnw -q verify`. Sin `Co-Authored-
 CA-10-02…07: 39 comprobaciones HTTP contra el perfil `local`, sin fallos ni líneas `ERROR` o nombres de archivo en el log.
 
 **Sonar:** 1 issue corregido (`java:S1192`); 0 abiertos. La cobertura se ignora.
+
+**Recorrido en Render (2026-12-03):** sobre la BD recién recreada con `db/gestik.sql`, el usuario confirmó que todo funcionó: subió una evidencia a una orden desde Swagger y la descargó (completa CA-10-07).

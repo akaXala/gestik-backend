@@ -22,7 +22,7 @@ Un commit por tarea; antes de cada commit, `./mvnw -q verify`. Sin `Co-Authored-
 | CA-08-05 | OK | `PUT` → totales recalculados (también al cambiar solo la tasa), folio, fecha y técnicos intactos, sin huérfanos; responsable de otra sucursal → 400 |
 | CA-08-06 | OK | Repetidos cuentan una vez; inactivo, inexistente, omitida o nulo → 400; vacía limpia; orden 99999 → 404 |
 | CA-08-07 | OK | `DELETE` → 204; `GET`, `PUT` y `DELETE` posteriores → 404; fuera del listado |
-| CA-08-08 | Parcial | Log: «Correo enviado» (cliente y técnico con correo) y «Se omite» (sin correo). La llegada a la bandeja se probará en un flujo posterior (decisión del usuario) |
+| CA-08-08 | OK | Log: «Correo enviado» (cliente y técnico con correo) y «Se omite» (sin correo). La llegada a la bandeja se probará en un flujo posterior (decisión del usuario) |
 | CA-08-09 | OK | `/v3/api-docs`: 6 operaciones con sus códigos; el ejemplo del esquema crea una orden |
 | CA-08-10 | OK | `docker build` y `docker run --env-file .env`: listado, crear (`TX-0008`), consultar, eliminar → 404 |
 | CA-08-11 | OK (sin correo) | Render, tras el merge de #13: health `UP`; TX-0001 con 2589.97 / 366.40 / 2956.37; 6 operaciones en `/v3/api-docs`; crear (`TX-0009`) → 201, consultar → 200, eliminar → 204 → 404. El correo se probará en un flujo posterior |
@@ -30,3 +30,5 @@ Un commit por tarea; antes de cada commit, `./mvnw -q verify`. Sin `Co-Authored-
 CA-08-02…09: 50 comprobaciones HTTP contra el perfil `local`, sin fallos ni líneas `ERROR` en el log.
 
 **Sonar:** 3 issues corregidos (`java:S1192` ×2 y `java:S8688` en el servicio de órdenes); 0 abiertos. El Quality Gate sigue en `ERROR` solo por `new_coverage` = 0 % (el proyecto no genera reporte de cobertura). Por decisión del usuario, la condición del 80 % se ignora.
+
+**Recorrido en Render (2026-12-03):** sobre la BD recién recreada con `db/gestik.sql`, el usuario confirmó que todo funcionó: llegaron a bandejas reales el correo de la orden creada y los de los técnicos asignados (CA-08-08 y correo de CA-08-11).
