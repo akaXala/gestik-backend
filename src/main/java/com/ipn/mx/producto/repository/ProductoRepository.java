@@ -14,6 +14,9 @@ public interface ProductoRepository extends JpaRepository<Producto, Integer> {
     List<Producto> findByActivoProductoTrue(Sort sort);
 
     @EntityGraph(attributePaths = "categoria")
+    List<Producto> findByActivoProductoFalse(Sort sort);
+
+    @EntityGraph(attributePaths = "categoria")
     List<Producto> findByCategoriaIdCategoriaAndActivoProductoTrue(Integer idCategoria, Sort sort);
 
     /** Productos activos de una categoría; sirve para impedir su baja mientras tenga alguno. */

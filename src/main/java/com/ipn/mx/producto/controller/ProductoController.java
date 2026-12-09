@@ -19,6 +19,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -57,6 +58,39 @@ public class ProductoController {
             @Parameter(description = "Identificador de la categoría por la que se filtra (opcional)", example = "2")
             @RequestParam(required = false) Integer categoria) {
         return ResponseEntity.ok(service.findAll(categoria));
+    }
+
+    // GET http://localhost:8080/api/v1/gestik/productos/inactivos
+    @GetMapping("/productos/inactivos")
+    @Operation(summary = "Listar productos dados de baja",
+            description = "Devuelve los productos inactivos ordenados por id. Solo el administrador.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Lista de productos inactivos",
+                    content = @Content(array = @ArraySchema(schema = @Schema(implementation = ProductoDTO.class)))),
+            @ApiResponse(responseCode = "500", description = "Error inesperado",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    })
+    public ResponseEntity<List<ProductoDTO>> readInactivos() {
+        return ResponseEntity.ok(service.findInactivos());
+    }
+
+    // PATCH http://localhost:8080/api/v1/gestik/productos/1/reactivar
+    @PatchMapping("/productos/{id}/reactivar")
+    @Operation(summary = "Restaurar un producto dado de baja",
+            description = "Vuelve a dejarlo activo. Si ya estaba activo no cambia nada. Solo el administrador.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Producto restaurado",
+                    content = @Content(schema = @Schema(implementation = MensajeResponse.class))),
+            @ApiResponse(responseCode = "400", description = "El id no es un número o la categoría del producto está inactiva",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "404", description = "El producto no existe",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "500", description = "Error inesperado",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    })
+    public ResponseEntity<MensajeResponse<ProductoDTO>> reactivar(
+            @Parameter(description = "Identificador del producto", example = "1") @PathVariable Integer id) {
+        return ResponseEntity.ok(new MensajeResponse<>("Producto restaurado correctamente", service.reactivar(id)));
     }
 
     // GET http://localhost:8080/api/v1/gestik/productos/1

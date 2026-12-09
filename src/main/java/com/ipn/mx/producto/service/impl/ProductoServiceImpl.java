@@ -70,6 +70,26 @@ public class ProductoServiceImpl implements ProductoService {
         repository.saveAndFlush(entidad);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<ProductoDTO> findInactivos() {
+        return ProductoMapper.convertirAListaDTO(repository.findByActivoProductoFalse(POR_ID));
+    }
+
+    @Override
+    @Transactional
+    public ProductoDTO reactivar(Integer id) {
+        Producto entidad = repository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("El producto " + id + " no existe"));
+        // RN-13-02: un producto activo en una categoría inactiva no saldría en ningún filtro
+        if (!entidad.getCategoria().getActivoCategoria()) {
+            throw new ReglaNegocioException("No se puede restaurar: la categoría '"
+                    + entidad.getCategoria().getNombre() + "' está dada de baja");
+        }
+        entidad.setActivoProducto(true);
+        return ProductoMapper.convertirADTO(repository.saveAndFlush(entidad));
+    }
+
     private Producto buscarActivo(Integer id) {
         return repository.findById(id)
                 .filter(Producto::getActivoProducto)
