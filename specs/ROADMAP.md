@@ -18,7 +18,7 @@
 | 10 | [archivos](10-archivos/spec.md) | Subida multipart, magic bytes, SHA-256, `BYTEA`, descarga y listado | Archivos 10 | Completo | `spec/10-archivos` | Verificada |
 | 11 | [seguridad](11-seguridad/spec.md) | HTTP Basic + BCrypt + roles + `/auth/me` | Extra | Completo | `spec/11-seguridad` | Verificada |
 | 12 | [cierre](12-cierre/spec.md) | README, `docs/ACCESOS.md`, Swagger completo, limpieza y tag `v2.0-segundo-avance` | Código y accesos 10, Calidad 5 | Completo | `spec/12-cierre` | Verificada |
-| 13 | [reactivar-productos](13-reactivar-productos/spec.md) | Listar y restaurar productos dados de baja | Extra | ⚡ | `spec/13-reactivar-productos` | En implementación |
+| 13 | [reactivar-productos](13-reactivar-productos/spec.md) | Listar y restaurar productos dados de baja | Extra | ⚡ | `spec/13-reactivar-productos` | Implementada |
 
 ## Notas
 - Prioridad: primero lo que da puntos de rúbrica; los extras solo con aprobación explícita (CLAUDE.md §2.5).

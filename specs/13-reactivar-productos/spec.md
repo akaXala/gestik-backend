@@ -1,5 +1,5 @@
 # Spec 13 ⚡ — Reactivar productos
-**Estado:** En implementación · **Modo:** rápido · **Depende de:** specs 05 y 11 · Pedida por el equipo el 2026-12-09.
+**Estado:** Implementada · **Modo:** rápido · **Depende de:** specs 05 y 11 · Pedida por el equipo el 2026-12-09.
 
 # 1. Spec
 
@@ -34,8 +34,14 @@ Un método en el repositorio, dos en el servicio, dos endpoints y una regla en `
 
 # 3. Tareas
 - [x] T01 Listar inactivos y reactivar, con permisos y su prueba → `feat(producto): listar y reactivar productos dados de baja [spec-13]`
-- [ ] T02 Verificar CA-13-01…04 y registrar el resultado
+- [x] T02 Verificar CA-13-01…04 y registrar el resultado
 
 ## Resultado de la verificación
 | CA | Resultado | Evidencia |
 |---|---|---|
+| CA-13-01 | OK | Local contra la BD en la nube (2026-12-09): el producto 101, dado de baja, sale en `/inactivos`; tras `DELETE` → 204 vuelve a salir y no está en `/productos` (17) |
+| CA-13-02 | OK | `PATCH /101/reactivar` → 200; `/productos` 18 con el 101, `/inactivos` vacío |
+| CA-13-03 | OK | `/9999/reactivar` → 404 «El producto 9999 no existe» |
+| CA-13-04 | OK | Vendedor: 403 en ambos |
+
+`./mvnw -q verify` sin errores. Sonar y Docker no se corrieron (Docker apagado).
