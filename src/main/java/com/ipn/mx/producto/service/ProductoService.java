@@ -27,4 +27,10 @@ public interface ProductoService {
 
     /** Borrado lógico: marca el producto como inactivo. */
     void delete(Integer id);
+
+    /** Lista los productos dados de baja, ordenados por id. */
+    List<ProductoDTO> findInactivos();
+
+    /** Deshace la baja. Su categoría debe estar activa ({@code ReglaNegocioException} si no). */
+    ProductoDTO reactivar(Integer id);
 }

@@ -46,6 +46,7 @@ public class SecurityConfig {
                         .requestMatchers(API + "/auth/me").authenticated()
                         .requestMatchers(API + "/usuarios/**", API + "/roles/**", API + "/notificaciones/**")
                         .hasAuthority(ADMINISTRADOR)
+                        .requestMatchers(API + "/productos/inactivos").hasAuthority(ADMINISTRADOR)
                         .requestMatchers(HttpMethod.GET, API + "/**").hasAnyAuthority(ADMINISTRADOR, VENDEDOR, TECNICO)
                         .requestMatchers(HttpMethod.POST, API + "/ordenes-servicio/*/archivos",
                                 API + "/entregas/*/archivos").hasAnyAuthority(ADMINISTRADOR, VENDEDOR, TECNICO)
