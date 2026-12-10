@@ -1,6 +1,7 @@
 package com.ipn.mx.usuario.service;
 
 import com.ipn.mx.usuario.dto.CreateUsuarioDTO;
+import com.ipn.mx.usuario.dto.DisponibilidadDTO;
 import com.ipn.mx.usuario.dto.UpdateUsuarioDTO;
 import com.ipn.mx.usuario.dto.UsuarioDTO;
 
@@ -15,6 +16,9 @@ public interface UsuarioService {
 
     /** Datos del usuario con sesión iniciada. */
     UsuarioDTO findByNombre(String nombreUsuario);
+
+    /** Si el nombre no lo usa ningún usuario, activo o dado de baja. Vacío: {@code ReglaNegocioException}. */
+    DisponibilidadDTO disponible(String nombreUsuario);
 
     UsuarioDTO save(CreateUsuarioDTO dto);
 

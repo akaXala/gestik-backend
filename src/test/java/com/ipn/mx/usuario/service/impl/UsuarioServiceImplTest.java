@@ -17,6 +17,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -70,5 +71,15 @@ class UsuarioServiceImplTest {
 
         assertThrows(ReglaNegocioException.class, () -> servicio.save(dto));
         verify(repository, never()).saveAndFlush(any(Usuario.class));
+    }
+
+    @Test
+    void unNombreUsadoNoEstaDisponibleYUnoVacioSeRechaza() {
+        when(repository.existsByNombreUsuario("jperezp")).thenReturn(true);
+
+        assertFalse(servicio.disponible("jperezp").disponible());
+        assertTrue(servicio.disponible("nuevo").disponible());
+        assertThrows(ReglaNegocioException.class, () -> servicio.disponible(" "));
+        assertThrows(ReglaNegocioException.class, () -> servicio.disponible(null));
     }
 }

@@ -16,4 +16,7 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Integer> {
 
     @EntityGraph(attributePaths = "rol")
     Optional<Usuario> findByNombreUsuario(String nombreUsuario);
+
+    /** Activo o inactivo: el UNIQUE de la columna los cuenta a todos. */
+    boolean existsByNombreUsuario(String nombreUsuario);
 }
