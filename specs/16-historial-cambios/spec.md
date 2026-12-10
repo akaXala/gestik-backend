@@ -1,5 +1,5 @@
 # Spec 16 — Historial de cambios de los folios
-**Estado:** Implementada · **Rúbrica:** extra (CRUD, BD) · **Depende de:** specs 06, 08, 09 y 11 · Pedida por el equipo el 2026-12-10 (spec 06 del front, decisión S7).
+**Estado:** Verificada · **Rúbrica:** extra (CRUD, BD) · **Depende de:** specs 06, 08, 09 y 11 · Pedida por el equipo el 2026-12-10 (spec 06 del front, decisión S7).
 
 ## Objetivo
 Desde la spec 06 del front, las órdenes y entregas guardadas se pueden editar, y el cliente y la dirección se pueden corregir. Hoy no queda rastro de esos cambios. El negocio necesita saber **quién cambió qué y cuándo** en cada folio, con el valor anterior y el nuevo, sobre todo cuando cambian importes, fechas o el cliente de un folio ya impreso.
