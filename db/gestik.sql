@@ -11,6 +11,7 @@
     \quit
 \endif
 
+DROP TABLE IF EXISTS historial_folio           CASCADE;
 DROP TABLE IF EXISTS archivos                  CASCADE;
 DROP TABLE IF EXISTS formato_entrega_detalle   CASCADE;
 DROP TABLE IF EXISTS formato_entrega           CASCADE;
@@ -272,6 +273,19 @@ CREATE TABLE archivos (
     CHECK ((id_orden IS NOT NULL) <> (id_entrega IS NOT NULL))   -- pertenece a una orden o a una entrega, no a ambas
 );
 
+-- Historial de cambios de los folios (spec 16): quién cambió qué y cuándo.
+-- Sin ON DELETE CASCADE: las bajas son lógicas y el historial no se borra.
+CREATE TABLE historial_folio (
+    id_historial SERIAL PRIMARY KEY,
+    id_orden     INT REFERENCES orden_servicio(id_orden),
+    id_entrega   INT REFERENCES formato_entrega(id_entrega),
+    id_usuario   INT         NOT NULL REFERENCES usuarios(id_usuario),
+    fecha        TIMESTAMP   NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    accion       VARCHAR(20) NOT NULL CHECK (accion IN ('Creación', 'Edición', 'Técnicos', 'Cliente', 'Dirección')),
+    cambios      JSONB       NOT NULL DEFAULT '[]',   -- [{"campo": "...", "antes": "...", "despues": "..."}]
+    CHECK ((id_orden IS NOT NULL) <> (id_entrega IS NOT NULL))
+);
+
 -- ---------------------------------------------------------------------
 -- ÍNDICES
 -- ---------------------------------------------------------------------
@@ -280,6 +294,8 @@ CREATE INDEX idx_os_cliente           ON orden_servicio(id_cliente);
 CREATE INDEX idx_os_fecha_instalacion ON orden_servicio(fecha_instalacion);
 CREATE INDEX idx_fe_cliente           ON formato_entrega(id_cliente);
 CREATE INDEX idx_fe_fecha_entrega     ON formato_entrega(fecha_entrega);
+CREATE INDEX idx_historial_orden      ON historial_folio(id_orden);
+CREATE INDEX idx_historial_entrega    ON historial_folio(id_entrega);
 
 -- ---------------------------------------------------------------------
 -- TRIGGERS
