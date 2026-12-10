@@ -1,6 +1,7 @@
 package com.ipn.mx.usuario.controller;
 
 import com.ipn.mx.usuario.dto.CreateUsuarioDTO;
+import com.ipn.mx.usuario.dto.DisponibilidadDTO;
 import com.ipn.mx.usuario.dto.UpdateUsuarioDTO;
 import com.ipn.mx.usuario.dto.UsuarioDTO;
 import com.ipn.mx.usuario.service.UsuarioService;
@@ -25,6 +26,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -48,6 +50,25 @@ public class UsuarioController {
     })
     public ResponseEntity<List<UsuarioDTO>> readAll() {
         return ResponseEntity.ok(service.findAll());
+    }
+
+    // GET http://localhost:8080/api/v1/gestik/usuarios/disponible?nombreUsuario=jperezp
+    @GetMapping("/usuarios/disponible")
+    @Operation(summary = "Consultar si un nombre de usuario está disponible",
+            description = "Responde false si ya lo usa un usuario, activo o dado de baja (el alta respondería 409). "
+                    + "No lo reserva.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Disponibilidad del nombre",
+                    content = @Content(schema = @Schema(implementation = DisponibilidadDTO.class))),
+            @ApiResponse(responseCode = "400", description = "Falta el nombre de usuario",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "500", description = "Error inesperado",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    })
+    public ResponseEntity<DisponibilidadDTO> disponible(
+            @Parameter(description = "Nombre de usuario a consultar", example = "jperezp")
+            @RequestParam(required = false) String nombreUsuario) {
+        return ResponseEntity.ok(service.disponible(nombreUsuario));
     }
 
     // GET http://localhost:8080/api/v1/gestik/usuarios/1

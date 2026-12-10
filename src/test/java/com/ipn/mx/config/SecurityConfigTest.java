@@ -62,6 +62,7 @@ class SecurityConfigTest {
             "vendedor, PUT, /api/v1/gestik/ordenes-servicio/1/tecnicos, 404",
             "vendedor, DELETE, /api/v1/gestik/archivos/1, 404",
             "vendedor, GET, /api/v1/gestik/usuarios, 403",
+            "vendedor, GET, /api/v1/gestik/usuarios/disponible, 403",
             "vendedor, GET, /api/v1/gestik/roles/1, 403",
             "vendedor, POST, /api/v1/gestik/productos, 403",
             "admin, GET, /api/v1/gestik/productos/inactivos, 404",

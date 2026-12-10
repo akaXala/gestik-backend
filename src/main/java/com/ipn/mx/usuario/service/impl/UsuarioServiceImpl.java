@@ -5,6 +5,7 @@ import com.ipn.mx.catalogo.rol.repository.RolRepository;
 import com.ipn.mx.empleado.repository.EmpleadoRepository;
 import com.ipn.mx.usuario.domain.Usuario;
 import com.ipn.mx.usuario.dto.CreateUsuarioDTO;
+import com.ipn.mx.usuario.dto.DisponibilidadDTO;
 import com.ipn.mx.usuario.dto.UpdateUsuarioDTO;
 import com.ipn.mx.usuario.dto.UsuarioDTO;
 import com.ipn.mx.usuario.mapper.UsuarioMapper;
@@ -51,6 +52,15 @@ public class UsuarioServiceImpl implements UsuarioService {
         return repository.findByNombreUsuario(nombreUsuario)
                 .map(UsuarioMapper::convertirADTO)
                 .orElseThrow(() -> new EntityNotFoundException("El usuario " + nombreUsuario + " no existe"));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public DisponibilidadDTO disponible(String nombreUsuario) {
+        if (nombreUsuario == null || nombreUsuario.isBlank()) {
+            throw new ReglaNegocioException("Indica el nombre de usuario a consultar");
+        }
+        return new DisponibilidadDTO(!repository.existsByNombreUsuario(nombreUsuario));
     }
 
     @Override
