@@ -13,6 +13,9 @@ import com.ipn.mx.cliente.repository.ClienteRepository;
 import com.ipn.mx.cliente.repository.DireccionRepository;
 import com.ipn.mx.empleado.domain.Empleado;
 import com.ipn.mx.empleado.repository.EmpleadoRepository;
+import com.ipn.mx.historial.domain.AccionHistorial;
+import com.ipn.mx.historial.service.ComparadorFolio;
+import com.ipn.mx.historial.service.HistorialService;
 import com.ipn.mx.notificacion.event.OrdenServicioCreadaEvent;
 import com.ipn.mx.notificacion.event.TecnicosAsignadosEvent;
 import com.ipn.mx.ordenservicio.domain.OrdenServicio;
@@ -37,6 +40,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -61,6 +66,7 @@ public class OrdenServicioServiceImpl implements OrdenServicioService {
     private final ProductoRepository productoRepository;
     private final EntityManager entityManager;
     private final ApplicationEventPublisher publicador;
+    private final HistorialService historial;
 
     @Override
     @Transactional(readOnly = true)
@@ -83,6 +89,7 @@ public class OrdenServicioServiceImpl implements OrdenServicioService {
         OrdenServicio orden = OrdenServicio.builder().activoOrden(true).build();
         aplicar(orden, dto, buscarEmpleadoActivo(dto.idEmpleado()));
         OrdenServicio guardada = guardarYRecalcular(orden);
+        historial.registrarOrden(guardada.getIdOrden(), AccionHistorial.CREACION, List.of());
         publicador.publishEvent(new OrdenServicioCreadaEvent(guardada.getCliente().getCorreo(),
                 guardada.getCliente().getNombre(), guardada.getFolio(), guardada.getFechaInstalacion(),
                 guardada.getHoraInstalacion(), DireccionMapper.textoDireccion(guardada.getDireccion()),
@@ -100,8 +107,12 @@ public class OrdenServicioServiceImpl implements OrdenServicioService {
                 && !orden.getFolio().startsWith(responsable.getSucursal().getPrefijoFolio() + "-")) {
             throw new ReglaNegocioException("El responsable debe ser de la sucursal del folio " + orden.getFolio());
         }
+        // La foto se toma antes de aplicar: aplicar vacía y vuelve a llenar las colecciones
+        OrdenServicioDTO antes = OrdenServicioMapper.convertirADTO(orden);
         aplicar(orden, dto, responsable);
-        return OrdenServicioMapper.convertirADTO(guardarYRecalcular(orden));
+        OrdenServicioDTO despues = OrdenServicioMapper.convertirADTO(guardarYRecalcular(orden));
+        historial.registrarOrden(id, AccionHistorial.EDICION, ComparadorFolio.orden(antes, despues));
+        return despues;
     }
 
     @Override
@@ -109,9 +120,11 @@ public class OrdenServicioServiceImpl implements OrdenServicioService {
     public OrdenServicioDTO asignarTecnicos(Integer id, AsignarTecnicosDTO dto) {
         OrdenServicio orden = buscarActiva(id);
         List<Empleado> tecnicos = dto.idEmpleados().stream().distinct().map(this::buscarTecnicoActivo).toList();
+        List<String> antes = nombres(orden.getTecnicos());
         orden.getTecnicos().clear();
         orden.getTecnicos().addAll(tecnicos);
         OrdenServicio guardada = repository.saveAndFlush(orden);
+        historial.registrarOrden(id, AccionHistorial.TECNICOS, ComparadorFolio.tecnicos(antes, nombres(tecnicos)));
         if (!tecnicos.isEmpty()) {
             publicador.publishEvent(eventoDeTecnicos(guardada, tecnicos));
         }
@@ -124,6 +137,11 @@ public class OrdenServicioServiceImpl implements OrdenServicioService {
         OrdenServicio orden = buscarActiva(id);
         orden.setActivoOrden(false);
         repository.saveAndFlush(orden);
+    }
+
+    /** Nombres en el orden de la BD (por id), para que la misma lista en otro orden no cuente como cambio. */
+    private static List<String> nombres(Collection<Empleado> empleados) {
+        return empleados.stream().sorted(Comparator.comparing(Empleado::getIdEmpleado)).map(Empleado::getNombre).toList();
     }
 
     private static TecnicosAsignadosEvent eventoDeTecnicos(OrdenServicio orden, List<Empleado> tecnicos) {

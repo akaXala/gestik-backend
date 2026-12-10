@@ -23,6 +23,9 @@ import com.ipn.mx.entrega.dto.EntregaDTO;
 import com.ipn.mx.entrega.mapper.EntregaMapper;
 import com.ipn.mx.entrega.repository.FormatoEntregaRepository;
 import com.ipn.mx.entrega.service.EntregaService;
+import com.ipn.mx.historial.domain.AccionHistorial;
+import com.ipn.mx.historial.service.ComparadorFolio;
+import com.ipn.mx.historial.service.HistorialService;
 import com.ipn.mx.notificacion.event.EntregaCreadaEvent;
 import com.ipn.mx.producto.domain.Producto;
 import com.ipn.mx.producto.repository.ProductoRepository;
@@ -62,6 +65,7 @@ public class EntregaServiceImpl implements EntregaService {
     private final ProductoRepository productoRepository;
     private final EntityManager entityManager;
     private final ApplicationEventPublisher publicador;
+    private final HistorialService historial;
 
     @Override
     @Transactional(readOnly = true)
@@ -82,6 +86,7 @@ public class EntregaServiceImpl implements EntregaService {
         FormatoEntrega entrega = FormatoEntrega.builder().activoEntrega(true).build();
         aplicar(entrega, dto, buscarVendedor(dto.idVendedor()));
         FormatoEntrega guardada = guardar(entrega);
+        historial.registrarEntrega(guardada.getIdEntrega(), AccionHistorial.CREACION, List.of());
         publicador.publishEvent(eventoDeCreacion(guardada));
         return EntregaMapper.convertirADTO(guardada);
     }
@@ -97,8 +102,12 @@ public class EntregaServiceImpl implements EntregaService {
                 && !entrega.getFolio().startsWith(vendedor.getSucursal().getPrefijoFolio() + "-")) {
             throw new ReglaNegocioException("El vendedor debe ser de la sucursal del folio " + entrega.getFolio());
         }
+        // La foto se toma antes de aplicar: aplicar reemplaza el detalle
+        EntregaDTO antes = EntregaMapper.convertirADTO(entrega);
         aplicar(entrega, dto, vendedor);
-        return EntregaMapper.convertirADTO(guardar(entrega));
+        EntregaDTO despues = EntregaMapper.convertirADTO(guardar(entrega));
+        historial.registrarEntrega(id, AccionHistorial.EDICION, ComparadorFolio.entrega(antes, despues));
+        return despues;
     }
 
     @Override

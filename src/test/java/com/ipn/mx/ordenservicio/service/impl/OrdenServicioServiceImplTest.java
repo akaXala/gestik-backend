@@ -14,6 +14,8 @@ import com.ipn.mx.cliente.repository.ClienteRepository;
 import com.ipn.mx.cliente.repository.DireccionRepository;
 import com.ipn.mx.empleado.domain.Empleado;
 import com.ipn.mx.empleado.repository.EmpleadoRepository;
+import com.ipn.mx.historial.dto.CambioDTO;
+import com.ipn.mx.historial.service.HistorialService;
 import com.ipn.mx.notificacion.event.OrdenServicioCreadaEvent;
 import com.ipn.mx.notificacion.event.TecnicosAsignadosEvent;
 import com.ipn.mx.ordenservicio.domain.OrdenServicio;
@@ -28,6 +30,7 @@ import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -44,6 +47,8 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -64,6 +69,7 @@ class OrdenServicioServiceImplTest {
     @Mock private ProductoRepository productoRepository;
     @Mock private EntityManager entityManager;
     @Mock private ApplicationEventPublisher publicador;
+    @Mock private HistorialService historial;
     @InjectMocks private OrdenServicioServiceImpl service;
 
     private final Cliente cliente = Cliente.builder().idCliente(1).nombre("Carlos").telefono("5512345678")
@@ -100,6 +106,38 @@ class OrdenServicioServiceImplTest {
         assertThat(creada.folio()).isEqualTo("TX-0005");
         assertThat(creada.total()).isEqualByComparingTo("1000.00");
         verify(publicador).publishEvent(any(OrdenServicioCreadaEvent.class));
+        verify(historial).registrarOrden(any(), eq("Creación"), eq(List.of()));
+    }
+
+    @Test
+    void alEditarRegistraSoloLosCamposQueCambiaron() {
+        service.save(dto(LocalDate.now(), "0", 2));
+        ArgumentCaptor<OrdenServicio> guardada = ArgumentCaptor.forClass(OrdenServicio.class);
+        verify(repository).saveAndFlush(guardada.capture());
+        OrdenServicio orden = guardada.getValue();
+        orden.setIdOrden(1);
+        orden.setActivoOrden(true);
+        when(repository.findById(1)).thenReturn(Optional.of(orden));
+
+        service.update(1, dto(LocalDate.now().plusDays(1), "500", 2));
+
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<CambioDTO>> cambios = ArgumentCaptor.forClass(List.class);
+        verify(historial).registrarOrden(eq(1), eq("Edición"), cambios.capture());
+        assertThat(cambios.getValue()).containsExactly(
+                new CambioDTO("Fecha de instalación", LocalDate.now().toString(), LocalDate.now().plusDays(1).toString()),
+                new CambioDTO("Anticipo", "0.00", "500.00"));
+    }
+
+    @Test
+    void siLaEdicionFallaNoRegistraHistorial() {
+        OrdenServicio orden = OrdenServicio.builder().idOrden(1).folio("TX-0001").activoOrden(true).empleado(ana).build();
+        when(repository.findById(1)).thenReturn(Optional.of(orden));
+        when(empleadoRepository.findById(4)).thenReturn(Optional.of(empleado(4, "PL")));
+        CreateOrUpdateOrdenServicioDTO cambio = dto(LocalDate.now(), "0", 4);
+
+        assertThatThrownBy(() -> service.update(1, cambio)).isInstanceOf(ReglaNegocioException.class);
+        verify(historial, never()).registrarOrden(any(), any(), anyList());
     }
 
     @Test
@@ -154,9 +192,25 @@ class OrdenServicioServiceImplTest {
 
         assertThat(orden.getTecnicos()).containsExactly(ana);
         verify(publicador).publishEvent(any(TecnicosAsignadosEvent.class));
+        verify(historial).registrarOrden(1, "Técnicos", List.of(new CambioDTO("Técnicos", null, "Empleado 2")));
         AsignarTecnicosDTO desconocido = new AsignarTecnicosDTO(List.of(99));
         assertThatThrownBy(() -> service.asignarTecnicos(1, desconocido))
                 .isInstanceOf(ReglaNegocioException.class).hasMessageContaining("99");
+    }
+
+    @Test
+    void losMismosTecnicosEnOtroOrdenNoSonCambio() {
+        Empleado roberto = empleado(3, "TX");
+        when(empleadoRepository.findById(3)).thenReturn(Optional.of(roberto));
+        OrdenServicio orden = OrdenServicio.builder().idOrden(1).folio("TX-0001").activoOrden(true)
+                .cliente(cliente).direccion(direccion).empleado(ana)
+                .medioContacto(new MedioContacto()).estatusPago(new EstatusPago()).metodoPago(new MetodoPago()).build();
+        orden.getTecnicos().addAll(List.of(ana, roberto));
+        when(repository.findById(1)).thenReturn(Optional.of(orden));
+
+        service.asignarTecnicos(1, new AsignarTecnicosDTO(List.of(3, 2)));
+
+        verify(historial).registrarOrden(1, "Técnicos", List.of());
     }
 
     @Test
