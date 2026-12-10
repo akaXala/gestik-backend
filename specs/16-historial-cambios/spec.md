@@ -28,6 +28,7 @@ Desde la spec 06 del front, las órdenes y entregas guardadas se pueden editar, 
 - RN-16-06: El historial **no se edita ni se borra** por la API. Cancelar un folio no borra su historial (queda en la BD).
 - RN-16-07: Lo puede consultar cualquier rol autenticado (como el resto de los `GET`). Un folio cancelado o inexistente responde 404, igual que `GET /{id}`.
 - RN-16-08: Los folios creados antes de esta spec no tienen entradas anteriores; su historial empieza con el primer cambio posterior.
+- RN-16-09: La fecha y hora de cada entrada es la de México (`America/Mexico_City`), aunque el servidor esté en otra zona. *(Agregada al verificar en local: el `DEFAULT CURRENT_TIMESTAMP` toma la zona de la conexión, que en Render es UTC.)*
 
 ## Cambio en la base de datos (requiere aprobación, CLAUDE.md §2.5)
 Tabla nueva en `db/gestik.sql`, que solo agrega y no modifica nada de lo existente. Se ejecuta una vez en Yugabyte con `CREATE TABLE`, sin `DROP` ni volver a correr el script.

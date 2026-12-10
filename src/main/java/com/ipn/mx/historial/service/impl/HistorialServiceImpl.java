@@ -22,6 +22,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -32,6 +34,8 @@ import java.util.stream.Stream;
 public class HistorialServiceImpl implements HistorialService {
 
     private static final String NO_EXISTE = " no existe";
+    /** RN-16-09: la hora del historial es la de México, aunque el servidor esté en otra zona. */
+    private static final ZoneId ZONA = ZoneId.of("America/Mexico_City");
 
     private final HistorialFolioRepository repository;
     private final UsuarioRepository usuarioRepository;
@@ -104,7 +108,8 @@ public class HistorialServiceImpl implements HistorialService {
     }
 
     private static HistorialFolio.HistorialFolioBuilder entrada(Usuario usuario, String accion, List<CambioDTO> cambios) {
-        return HistorialFolio.builder().usuario(usuario).accion(accion).cambios(cambios);
+        return HistorialFolio.builder().usuario(usuario).accion(accion).cambios(cambios)
+                .fecha(LocalDateTime.now(ZONA));
     }
 
     /** RN-16-04: el usuario de las credenciales de la petición. */

@@ -39,7 +39,8 @@ public class HistorialFolio implements Serializable {
     @JoinColumn(name = "id_usuario", nullable = false, updatable = false)
     private Usuario usuario;
 
-    @Column(name = "fecha", nullable = false, insertable = false, updatable = false)
+    // La pone la aplicación en hora de México: el DEFAULT de la BD usaría la zona de la conexión (UTC en Render)
+    @Column(name = "fecha", nullable = false, updatable = false)
     private LocalDateTime fecha;
 
     @Column(name = "accion", nullable = false, length = 20, updatable = false)

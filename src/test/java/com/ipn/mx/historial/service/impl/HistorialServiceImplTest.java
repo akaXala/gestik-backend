@@ -75,6 +75,7 @@ class HistorialServiceImplTest {
         assertThat(guardada.getValue().getUsuario()).isSameAs(ana);
         assertThat(guardada.getValue().getAccion()).isEqualTo("Creación");
         assertThat(guardada.getValue().getCambios()).isEmpty();
+        assertThat(guardada.getValue().getFecha()).isNotNull();
     }
 
     @Test

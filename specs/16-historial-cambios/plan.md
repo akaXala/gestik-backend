@@ -33,7 +33,7 @@ CREATE INDEX idx_historial_orden   ON historial_folio(id_orden);
 CREATE INDEX idx_historial_entrega ON historial_folio(id_entrega);
 ```
 - Sin `ON DELETE CASCADE`: las bajas son lógicas y el historial no se borra (RN-16-06).
-- Entidad: `idOrden` e `idEntrega` como `Integer` (no hace falta navegar al folio); `@ManyToOne(fetch = LAZY) Usuario usuario`; `fecha` con `insertable = false, updatable = false` (la pone la BD), se relee con `refresh` solo si se necesita (no hace falta al registrar).
+- Entidad: `idOrden` e `idEntrega` como `Integer` (no hace falta navegar al folio); `@ManyToOne(fetch = LAZY) Usuario usuario`; `fecha` la pone la aplicación con `LocalDateTime.now(America/Mexico_City)` (RN-16-09); el `DEFAULT` de la columna queda solo como respaldo.
 - `cambios`: `List<CambioDTO>` con `@Convert(converter = CambiosConverter.class)` y `@ColumnTransformer(write = "?::jsonb")`. Así la columna es JSONB, consultable desde `psql`, y no depende del soporte JSON de Hibernate para Jackson 3.
 
 ## DTOs
