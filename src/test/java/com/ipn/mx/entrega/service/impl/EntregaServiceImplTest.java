@@ -28,6 +28,9 @@ import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import com.ipn.mx.historial.dto.CambioDTO;
+import com.ipn.mx.historial.service.HistorialService;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -43,6 +46,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -62,6 +66,7 @@ class EntregaServiceImplTest {
     @Mock private ProductoRepository productoRepository;
     @Mock private EntityManager entityManager;
     @Mock private ApplicationEventPublisher publicador;
+    @Mock private HistorialService historial;
     @InjectMocks private EntregaServiceImpl service;
 
     private final Cliente cliente = Cliente.builder().idCliente(1).nombre("Carlos").activoCliente(true).build();
@@ -94,6 +99,29 @@ class EntregaServiceImplTest {
         assertThat(creada.iva()).isEqualByComparingTo("88.00");
         assertThat(creada.total()).isEqualByComparingTo("637.97");
         verify(publicador).publishEvent(any(EntregaCreadaEvent.class));
+        verify(historial).registrarEntrega(any(), eq("Creación"), eq(List.of()));
+    }
+
+    @Test
+    void alPasarASucursalRegistraTipoDireccionYSucursal() {
+        service.save(dto(TipoEntrega.Domicilio, 1, null, "0", "0"));
+        ArgumentCaptor<FormatoEntrega> guardada = ArgumentCaptor.forClass(FormatoEntrega.class);
+        verify(repository).saveAndFlush(guardada.capture());
+        FormatoEntrega entrega = guardada.getValue();
+        entrega.setIdEntrega(1);
+        entrega.setFolio("TX-0003");
+        entrega.setFecha(LocalDate.now());
+        when(repository.findById(1)).thenReturn(Optional.of(entrega));
+
+        service.update(1, dto(TipoEntrega.Sucursal, null, 1, "0", "0"));
+
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<CambioDTO>> cambios = ArgumentCaptor.forClass(List.class);
+        verify(historial).registrarEntrega(eq(1), eq("Edición"), cambios.capture());
+        assertThat(cambios.getValue()).containsExactly(
+                new CambioDTO("Tipo de entrega", "A domicilio", "En sucursal"),
+                new CambioDTO("Dirección", "Av. Hidalgo 120, Col. Centro, Texcoco, C.P. 56100", null),
+                new CambioDTO("Sucursal de entrega", null, "Texcoco"));
     }
 
     @Test

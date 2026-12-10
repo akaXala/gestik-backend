@@ -8,6 +8,8 @@ import com.ipn.mx.cliente.mapper.DireccionMapper;
 import com.ipn.mx.cliente.repository.ClienteRepository;
 import com.ipn.mx.cliente.repository.DireccionRepository;
 import com.ipn.mx.cliente.service.DireccionService;
+import com.ipn.mx.historial.service.ComparadorFolio;
+import com.ipn.mx.historial.service.HistorialService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
@@ -24,6 +26,7 @@ public class DireccionServiceImpl implements DireccionService {
 
     private final DireccionRepository repository;
     private final ClienteRepository clienteRepository;
+    private final HistorialService historial;
 
     @Override
     @Transactional(readOnly = true)
@@ -50,8 +53,12 @@ public class DireccionServiceImpl implements DireccionService {
     @Transactional
     public DireccionDTO update(Integer idCliente, Integer idDireccion, CreateOrUpdateDireccionDTO dto) {
         Direccion entidad = buscarActiva(idCliente, idDireccion);
+        DireccionDTO antes = DireccionMapper.convertirADTO(entidad);
         DireccionMapper.actualizarAPartirDeDTO(entidad, dto);
-        return DireccionMapper.convertirADTO(repository.saveAndFlush(entidad));
+        DireccionDTO despues = DireccionMapper.convertirADTO(repository.saveAndFlush(entidad));
+        // RF-16-05: los folios que usan esta dirección cambian de texto, así que se anota en cada uno
+        historial.registrarDireccion(idDireccion, ComparadorFolio.direccion(antes, despues));
+        return despues;
     }
 
     @Override

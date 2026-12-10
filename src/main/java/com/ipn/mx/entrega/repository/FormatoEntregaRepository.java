@@ -13,4 +13,10 @@ public interface FormatoEntregaRepository extends JpaRepository<FormatoEntrega, 
     @EntityGraph(attributePaths = {"cliente", "vendedor", "medioContacto", "sucursalSalida", "sucursalEntrega",
             "direccion", "metodoPago", "estatusPago"})
     List<FormatoEntrega> findByActivoEntregaTrue(Sort sort);
+
+    /** Folios activos de un cliente (historial, RF-16-04). */
+    List<FormatoEntrega> findByClienteIdClienteAndActivoEntregaTrue(Integer idCliente);
+
+    /** Folios activos que usan una dirección (historial, RF-16-05). */
+    List<FormatoEntrega> findByDireccionIdDireccionAndActivoEntregaTrue(Integer idDireccion);
 }

@@ -21,6 +21,8 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ProductoServiceImpl implements ProductoService {
 
+    private static final String NO_EXISTE = " no existe";
+
     private static final Sort POR_ID = Sort.by("idProducto");
 
     private final ProductoRepository repository;
@@ -35,7 +37,7 @@ public class ProductoServiceImpl implements ProductoService {
         // RN-05-03: un id de categoría mal escrito debe dar 404, no parecer una categoría sin productos
         categoriaRepository.findById(idCategoria)
                 .filter(CategoriaProducto::getActivoCategoria)
-                .orElseThrow(() -> new EntityNotFoundException("La categoría " + idCategoria + " no existe"));
+                .orElseThrow(() -> new EntityNotFoundException("La categoría " + idCategoria + NO_EXISTE));
         return ProductoMapper.convertirAListaDTO(
                 repository.findByCategoriaIdCategoriaAndActivoProductoTrue(idCategoria, POR_ID));
     }
@@ -80,9 +82,9 @@ public class ProductoServiceImpl implements ProductoService {
     @Transactional
     public ProductoDTO reactivar(Integer id) {
         Producto entidad = repository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("El producto " + id + " no existe"));
+                .orElseThrow(() -> new EntityNotFoundException("El producto " + id + NO_EXISTE));
         // RN-13-02: un producto activo en una categoría inactiva no saldría en ningún filtro
-        if (!entidad.getCategoria().getActivoCategoria()) {
+        if (!Boolean.TRUE.equals(entidad.getCategoria().getActivoCategoria())) {
             throw new ReglaNegocioException("No se puede restaurar: la categoría '"
                     + entidad.getCategoria().getNombre() + "' está dada de baja");
         }
@@ -93,7 +95,7 @@ public class ProductoServiceImpl implements ProductoService {
     private Producto buscarActivo(Integer id) {
         return repository.findById(id)
                 .filter(Producto::getActivoProducto)
-                .orElseThrow(() -> new EntityNotFoundException("El producto " + id + " no existe"));
+                .orElseThrow(() -> new EntityNotFoundException("El producto " + id + NO_EXISTE));
     }
 
     // RN-05-01: el cuerpo de la petición apunta a una categoría; si no sirve es 400, no 404

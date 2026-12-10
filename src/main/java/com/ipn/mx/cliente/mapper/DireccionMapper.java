@@ -17,6 +17,11 @@ public final class DireccionMapper {
         return d.getDireccion() + ", Col. " + d.getColonia() + ", " + d.getCiudad() + ", C.P. " + d.getCp();
     }
 
+    /** El mismo texto que {@link #textoDireccion(Direccion)}, a partir del DTO. */
+    public static String textoDireccion(DireccionDTO d) {
+        return d.direccion() + ", Col. " + d.colonia() + ", " + d.ciudad() + ", C.P. " + d.cp();
+    }
+
     /** Debe llamarse dentro de la transacción: lee el id del cliente (relación LAZY). */
     public static DireccionDTO convertirADTO(Direccion e) {
         if (e == null) {
