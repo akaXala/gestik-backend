@@ -75,6 +75,8 @@ class SecurityConfigTest {
             "vendedor, PATCH, /api/v1/gestik/empleados/1/reactivar, 403",
             "vendedor, POST, /api/v1/gestik/notificaciones/prueba, 403",
             "tecnico, GET, /api/v1/gestik/ordenes-servicio, 404",
+            "tecnico, GET, /api/v1/gestik/ordenes-servicio/1/historial, 404",
+            "otro, GET, /api/v1/gestik/entregas/1/historial, 403",
             "tecnico, POST, /api/v1/gestik/entregas/1/archivos, 404",
             "tecnico, POST, /api/v1/gestik/clientes, 403",
             "tecnico, DELETE, /api/v1/gestik/archivos/1, 403",
@@ -89,7 +91,7 @@ class SecurityConfigTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"/api/v1/gestik/clientes, 401", "/v3/api-docs, 404", "/actuator/health, 404"})
+    @CsvSource({"/api/v1/gestik/clientes, 401", "/api/v1/gestik/entregas/1/historial, 401", "/v3/api-docs, 404", "/actuator/health, 404"})
     void sinCredencialesSoloPasaLoPublico(String ruta, int esperado) throws Exception {
         mockMvc.perform(request(HttpMethod.GET, ruta)).andExpect(status().is(esperado));
     }
