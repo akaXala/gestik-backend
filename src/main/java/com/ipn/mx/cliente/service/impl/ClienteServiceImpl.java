@@ -7,6 +7,8 @@ import com.ipn.mx.cliente.mapper.ClienteMapper;
 import com.ipn.mx.cliente.repository.ClienteRepository;
 import com.ipn.mx.cliente.service.ClienteService;
 import com.ipn.mx.utilerias.exception.ReglaNegocioException;
+import com.ipn.mx.historial.service.ComparadorFolio;
+import com.ipn.mx.historial.service.HistorialService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
@@ -22,6 +24,7 @@ public class ClienteServiceImpl implements ClienteService {
     private static final Sort POR_ID = Sort.by("idCliente");
 
     private final ClienteRepository repository;
+    private final HistorialService historial;
 
     @Override
     @Transactional(readOnly = true)
@@ -52,8 +55,12 @@ public class ClienteServiceImpl implements ClienteService {
     @Transactional
     public ClienteDTO update(Integer id, CreateOrUpdateClienteDTO dto) {
         Cliente entidad = buscarActivo(id);
+        ClienteDTO antes = ClienteMapper.convertirADTO(entidad);
         ClienteMapper.actualizarAPartirDeDTO(entidad, dto);
-        return ClienteMapper.convertirADTO(repository.saveAndFlush(entidad));
+        ClienteDTO despues = ClienteMapper.convertirADTO(repository.saveAndFlush(entidad));
+        // RF-16-04: la corrección cambia lo que muestran sus folios, así que se anota en cada uno
+        historial.registrarCliente(id, ComparadorFolio.cliente(antes, despues));
+        return despues;
     }
 
     @Override
