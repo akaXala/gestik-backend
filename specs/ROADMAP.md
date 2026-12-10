@@ -21,7 +21,7 @@
 | 13 | [reactivar-productos](13-reactivar-productos/spec.md) | Listar y restaurar productos dados de baja | Extra | ⚡ | `spec/13-reactivar-productos` | Implementada |
 | 14 | [reactivar-empleados](14-reactivar-empleados/spec.md) | Listar y restaurar empleados dados de baja, con su usuario | Extra | ⚡ | `spec/14-reactivar-empleados` | Verificada |
 | 15 | [usuario-disponible](15-usuario-disponible/spec.md) | Consultar si un nombre de usuario está libre antes de dar de alta | Extra | ⚡ | `spec/15-usuario-disponible` | Verificada |
-| 16 | [historial-cambios](16-historial-cambios/spec.md) | Registrar y consultar quién cambió qué y cuándo en cada folio | Extra | Completo | `spec/16-historial-cambios` | Aprobada |
+| 16 | [historial-cambios](16-historial-cambios/spec.md) | Registrar y consultar quién cambió qué y cuándo en cada folio | Extra | Completo | `spec/16-historial-cambios` | Implementada |
 
 ## Notas
 - Prioridad: primero lo que da puntos de rúbrica; los extras solo con aprobación explícita (CLAUDE.md §2.5).
