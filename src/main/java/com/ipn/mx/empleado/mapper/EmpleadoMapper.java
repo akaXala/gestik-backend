@@ -13,7 +13,7 @@ public final class EmpleadoMapper {
     private EmpleadoMapper() {
     }
 
-    /** Debe llamarse dentro de la transacción: lee la sucursal y el usuario (relaciones LAZY). */
+    /** Debe llamarse dentro de la transacción: lee la sucursal, el usuario y su rol (relaciones LAZY). */
     public static EmpleadoDTO convertirADTO(Empleado e) {
         if (e == null) {
             return null;
@@ -24,7 +24,9 @@ public final class EmpleadoMapper {
                 sucursal == null ? null : sucursal.getIdSucursal(),
                 sucursal == null ? null : sucursal.getNombre(),
                 usuario == null ? null : usuario.getIdUsuario(),
-                usuario == null ? null : usuario.getNombreUsuario());
+                usuario == null ? null : usuario.getNombreUsuario(),
+                usuario == null ? null : usuario.getRol().getIdRol(),
+                usuario == null ? null : usuario.getRol().getNombreRol());
     }
 
     public static Empleado convertirAEntity(CreateOrUpdateEmpleadoDTO dto, Sucursal sucursal, Usuario usuario) {

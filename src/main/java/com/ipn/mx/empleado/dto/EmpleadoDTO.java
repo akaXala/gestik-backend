@@ -25,5 +25,12 @@ public record EmpleadoDTO(
         Integer idUsuario,
 
         @Schema(description = "Nombre de su usuario; nulo si no tiene acceso", example = "jperezp", nullable = true)
-        String nombreUsuario) {
+        String nombreUsuario,
+
+        @Schema(description = "Rol de su usuario; nulo si no tiene acceso", example = "2", nullable = true)
+        Integer idRol,
+
+        @Schema(description = "Nombre del rol de su usuario; nulo si no tiene acceso", example = "Vendedor",
+                nullable = true)
+        String nombreRol) {
 }

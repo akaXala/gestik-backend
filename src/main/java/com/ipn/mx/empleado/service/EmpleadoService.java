@@ -18,4 +18,10 @@ public interface EmpleadoService {
 
     /** Da de baja al empleado y, si tiene, también a su usuario. */
     void delete(Integer id);
+
+    /** Lista los empleados dados de baja, ordenados por id. */
+    List<EmpleadoDTO> findInactivos();
+
+    /** Deshace la baja del empleado y de su usuario. Su sucursal debe estar activa. */
+    EmpleadoDTO reactivar(Integer id);
 }
