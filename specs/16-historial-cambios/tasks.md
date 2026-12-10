@@ -6,7 +6,7 @@
 - [x] T05 `GET /ordenes-servicio/{id}/historial` y `GET /entregas/{id}/historial` con Swagger y caso de seguridad (RF-16-06, RN-16-07) → `feat(historial): consultar el historial de un folio [spec-16]`
 - [x] T06 Sonar: 0 issues abiertos y Quality Gate OK
   - Resultado (2026-12-10): el código de la spec no tuvo issues. Se corrigieron 2 issues previos de `ProductoServiceImpl` (`java:S1192` y `java:S5411`, commit `refactor(producto)`). 0 issues abiertos; la Quality Gate solo marca `new_coverage`, que se ignora por decisión del 2026-12-02.
-- [ ] T07 Verificar CA-16-01…10 (local, Docker y Render tras el merge), registrar el resultado y dar de baja los datos de prueba
+- [x] T07 Verificar CA-16-01…10 (local, Docker y Render tras el merge), registrar el resultado y dar de baja los datos de prueba
 
 ## Resultado de la verificación
 Local (perfil `local`, misma BD de Yugabyte) y Docker, 2026-12-10, sesión de vendedor `amartinezh` (front en `localhost:4300` con proxy al backend local). Datos: cliente ZZ-prueba-6 (801), dirección 701, órdenes TX-0019 (501), TX-0020 (502) y TX-0021 (503), entrega TX-0022 (601).
@@ -22,8 +22,10 @@ Local (perfil `local`, misma BD de Yugabyte) y Docker, 2026-12-10, sesión de ve
 | CA-16-07 | OK | `PUT /clientes/801/direcciones/701` (calle y C.P.) → `Dirección` en TX-0019 y TX-0020; TX-0022 (ya en sucursal) no la recibe |
 | CA-16-08 | OK | Orden de la más reciente a la más antigua (13, 10, 8, 7, 5, 1); TX-0001 → `200 []`; 999999 → 404 en las dos rutas; TX-0021 cancelada → 404; sin credenciales → 401 |
 | CA-16-09 | OK | `PUT` con anticipo 99999 → 400 «El anticipo no puede ser mayor que el total (1691.99)» y el historial sigue con 6 entradas |
-| CA-16-10 | Parcial | `./mvnw -q verify` 95/95; Swagger con las dos rutas (200, 400, 401, 403, 404, 500) y `HistorialDTO`/`CambioDTO`; Sonar 0 issues; Docker: health UP, 401 sin credenciales y entrada registrada. **Falta Render tras el merge.** |
+| CA-16-10 | OK | `./mvnw -q verify` 95/95; Swagger con las dos rutas (200, 400, 401, 403, 404, 500) y `HistorialDTO`/`CambioDTO`; Sonar 0 issues; Docker: health UP, 401 sin credenciales y entrada registrada. **Render** (tras el merge de la PR #27): `/v3/api-docs` publica las dos rutas; TX-0023 (orden 601) → `Creación` y `Edición` (fecha 20→22, anticipo 0→300) a las 17:51, hora de México, igual que el reloj; repetir el `PUT` no agrega entradas; el técnico `lramirezs` consulta con 200; sin credenciales 401; ya cancelada 404. |
 
 Hallazgo al verificar (RN-16-09): la BD está en UTC y el `DEFAULT CURRENT_TIMESTAMP` toma la zona de la conexión (la de la JVM). En local salía en hora de México, pero en Render (JVM en UTC) se habría guardado con 6 horas de más. Ahora la aplicación pone la fecha con `America/Mexico_City`; comprobado con el backend local en `-Duser.timezone=UTC` y en Docker (contenedor en UTC): 17:35 y 17:37, hora de México. Los comprobantes (`archivos.fecha_subida`) tienen el mismo desfase desde antes; no se tocan en esta spec.
 
 `psql`: las 14 entradas tienen `cambios` como arreglo JSONB. Bajas lógicas (204): órdenes 501 y 502 (la 503 ya estaba), entrega 601, dirección 701 y cliente 801. Sus entradas de historial se quedan en la tabla (la API no las borra, RN-16-06).
+
+Render: bajas lógicas (204) de la orden 601, la dirección 801 y el cliente 901 (ZZ-prueba-7).
