@@ -70,6 +70,30 @@ public class EmpleadoServiceImpl implements EmpleadoService {
         repository.saveAndFlush(entidad);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<EmpleadoDTO> findInactivos() {
+        return EmpleadoMapper.convertirAListaDTO(repository.findByActivoEmpleadoFalse(POR_ID));
+    }
+
+    @Override
+    @Transactional
+    public EmpleadoDTO reactivar(Integer id) {
+        Empleado entidad = repository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("El empleado " + id + " no existe"));
+        // RN-14-02: sin sucursal activa no podría generar folios
+        if (!entidad.getSucursal().getActivoSucursal()) {
+            throw new ReglaNegocioException("No se puede restaurar: la sucursal '"
+                    + entidad.getSucursal().getNombre() + "' está dada de baja");
+        }
+        entidad.setActivoEmpleado(true);
+        // RN-14-03: deshace RN-07-04, que dejó al usuario ligado e inactivo
+        if (entidad.getUsuario() != null) {
+            entidad.getUsuario().setActivoUsuario(true);
+        }
+        return EmpleadoMapper.convertirADTO(repository.saveAndFlush(entidad));
+    }
+
     private Empleado buscarActivo(Integer id) {
         return repository.findById(id)
                 .filter(Empleado::getActivoEmpleado)

@@ -19,6 +19,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -47,6 +48,41 @@ public class EmpleadoController {
     })
     public ResponseEntity<List<EmpleadoDTO>> readAll() {
         return ResponseEntity.ok(service.findAll());
+    }
+
+    // GET http://localhost:8080/api/v1/gestik/empleados/inactivos
+    @GetMapping("/empleados/inactivos")
+    @Operation(summary = "Listar empleados dados de baja",
+            description = "Devuelve los empleados inactivos ordenados por id, con el rol que tenía su usuario. "
+                    + "Solo el administrador.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Lista de empleados inactivos",
+                    content = @Content(array = @ArraySchema(schema = @Schema(implementation = EmpleadoDTO.class)))),
+            @ApiResponse(responseCode = "500", description = "Error inesperado",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    })
+    public ResponseEntity<List<EmpleadoDTO>> readInactivos() {
+        return ResponseEntity.ok(service.findInactivos());
+    }
+
+    // PATCH http://localhost:8080/api/v1/gestik/empleados/1/reactivar
+    @PatchMapping("/empleados/{id}/reactivar")
+    @Operation(summary = "Restaurar un empleado dado de baja",
+            description = "Lo vuelve a dejar activo junto con su usuario, que conserva contraseña y rol. "
+                    + "Si ya estaba activo no cambia nada. Solo el administrador.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Empleado restaurado",
+                    content = @Content(schema = @Schema(implementation = MensajeResponse.class))),
+            @ApiResponse(responseCode = "400", description = "El id no es un número o la sucursal del empleado está inactiva",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "404", description = "El empleado no existe",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "500", description = "Error inesperado",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    })
+    public ResponseEntity<MensajeResponse<EmpleadoDTO>> reactivar(
+            @Parameter(description = "Identificador del empleado", example = "1") @PathVariable Integer id) {
+        return ResponseEntity.ok(new MensajeResponse<>("Empleado restaurado correctamente", service.reactivar(id)));
     }
 
     // GET http://localhost:8080/api/v1/gestik/empleados/1
