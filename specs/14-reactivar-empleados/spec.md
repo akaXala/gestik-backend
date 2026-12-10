@@ -1,5 +1,5 @@
-﻿# Spec 14 ⚡ — Reactivar empleados
-**Estado:** Implementada · **Modo:** rápido · **Depende de:** specs 07 y 11 · Pedida por el equipo el 2026-12-09 (spec 03 del front).
+# Spec 14 ⚡ — Reactivar empleados
+**Estado:** Verificada · **Modo:** rápido · **Depende de:** specs 07 y 11 · Pedida por el equipo el 2026-12-09 (spec 03 del front).
 
 # 1. Spec
 
@@ -36,4 +36,16 @@ Igual que la spec 13: un método en el repositorio (`findByActivoEmpleadoFalse` 
 
 # 3. Tareas
 - [x] T01 Listar inactivos y reactivar, con permisos y su prueba → `feat(empleado): listar y reactivar empleados dados de baja [spec-14]`
-- [ ] T02 Verificar CA-14-01…04 y registrar el resultado
+- [x] T02 Verificar CA-14-01…04 y registrar el resultado
+
+## Resultado de la verificación
+Render tras el merge de la PR #24 (2026-12-09), usado desde la pantalla de personal del front (spec 03).
+
+| CA | Resultado | Evidencia |
+|---|---|---|
+| CA-14-01 | OK | «Desactivar» en el front (`DELETE`): el trabajador pasa a la lista de `/empleados/inactivos` con su rol anterior y sale de `/empleados` |
+| CA-14-02 | OK | «Activar» (`PATCH …/reactivar`): vuelve a `/empleados` con su `idUsuario` e inicia sesión con su contraseña de antes |
+| CA-14-03 | OK (prueba automática) | `SecurityConfigTest`: administrador con id inexistente → 404; no se probó contra Render |
+| CA-14-04 | OK (prueba automática) | `SecurityConfigTest`: vendedor → 403 en ambos; no se probó contra Render |
+
+`./mvnw -q verify` sin errores (JDK 25). Sonar y Docker no se corrieron.

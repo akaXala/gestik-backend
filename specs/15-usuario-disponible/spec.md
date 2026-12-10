@@ -1,5 +1,5 @@
 # Spec 15 ⚡ — Consultar si un nombre de usuario está disponible
-**Estado:** Implementada · **Modo:** rápido · **Depende de:** specs 07 y 11 · Pedida por el equipo el 2026-12-09 (spec 03 del front).
+**Estado:** Verificada · **Modo:** rápido · **Depende de:** specs 07 y 11 · Pedida por el equipo el 2026-12-09 (spec 03 del front).
 
 # 1. Spec
 
@@ -33,4 +33,15 @@ Reservar el nombre: entre la consulta y el `POST` otro administrador podría tom
 
 # 3. Tareas
 - [x] T01 Endpoint de disponibilidad con su prueba → `feat(usuario): consultar si un nombre de usuario está disponible [spec-15]`
-- [ ] T02 Verificar CA-15-01…03 y registrar el resultado
+- [x] T02 Verificar CA-15-01…03 y registrar el resultado
+
+## Resultado de la verificación
+Render tras el merge de la PR #25 (2026-12-09), usado desde el alta de personal del front (spec 03).
+
+| CA | Resultado | Evidencia |
+|---|---|---|
+| CA-15-01 | OK | Front: un usuario repetido activo y uno dado de baja dan `false` (no se crea nada); uno nuevo da `true` y el alta sigue |
+| CA-15-02 | OK (prueba automática) | `UsuarioServiceImplTest`: vacío o nulo → `ReglaNegocioException` (400); no se probó contra Render |
+| CA-15-03 | OK (prueba automática) | `SecurityConfigTest`: vendedor → 403; no se probó contra Render |
+
+`./mvnw -q verify` sin errores (JDK 25). Sonar y Docker no se corrieron.
