@@ -13,4 +13,10 @@ public interface OrdenServicioRepository extends JpaRepository<OrdenServicio, In
     @EntityGraph(attributePaths = {"cliente", "direccion", "medioContacto", "empleado", "estatusPago",
             "metodoPago", "disponibilidad"})
     List<OrdenServicio> findByActivoOrdenTrue(Sort sort);
+
+    /** Folios activos de un cliente (historial, RF-16-04). */
+    List<OrdenServicio> findByClienteIdClienteAndActivoOrdenTrue(Integer idCliente);
+
+    /** Folios activos que usan una dirección (historial, RF-16-05). */
+    List<OrdenServicio> findByDireccionIdDireccionAndActivoOrdenTrue(Integer idDireccion);
 }
