@@ -1,5 +1,5 @@
 # Spec 17 ⚡ — Estatus de los folios y listado de cancelados
-**Estado:** En implementación · **Modo:** rápido · **Depende de:** specs 08, 09 y 10 · Pedida por el usuario el 2026-12-10 para el dashboard de métricas (spec 08 del front).
+**Estado:** Implementada · **Modo:** rápido · **Depende de:** specs 08, 09 y 10 · Pedida por el usuario el 2026-12-10 para el dashboard de métricas (spec 08 del front).
 
 # 1. Spec
 
@@ -50,5 +50,21 @@ Fecha de cancelación (la BD no la guarda), marcar como completado a mano, react
 # 3. Tareas
 - [x] T01 Campo `estatus` en órdenes y entregas, calculado por lotes, con sus pruebas (RF-17-01, 03; RN-17-01, 02, 04) → `feat(folios): estatus calculado de órdenes y entregas [spec-17]`
 - [x] T02 Listados `/canceladas` solo para Administrador, con sus pruebas (RF-17-02; RN-17-03) → `feat(folios): listar órdenes y entregas canceladas [spec-17]`
-- [ ] T03 Sonar: 0 issues abiertos y Quality Gate OK
+- [x] T03 Sonar: 0 issues abiertos y Quality Gate OK
 - [ ] T04 Verificar CA-17-01…06 (local → Docker → Render) y registrar el resultado
+
+## Resultado de la verificación
+Local (perfil `local`, misma BD de Yugabyte) y Docker, 2026-12-10, sesión de administrador (front en `localhost:4300` con proxy al backend local). Datos: cliente ZZ-prueba-9 (1101), dirección 1001, orden TX-0026 (801), entrega TX-0027 (801).
+
+| CA | Resultado | Evidencia |
+|---|---|---|
+| CA-17-01 | OK | TX-0026 nace `Pendiente`; con un PNG subido (archivo 401), `GET /ordenes-servicio/801` y el listado dicen `Completada`; al borrar el archivo (204) vuelve a `Pendiente` |
+| CA-17-02 | OK | TX-0027: lo mismo con el archivo 402 |
+| CA-17-03 | OK | Tras la baja (204) las dos encabezan `/ordenes-servicio/canceladas` (13) y `/entregas/canceladas` (6), todas `Cancelada` y por id descendente; ya no están en los listados normales |
+| CA-17-04 | OK | Sin sesión 401 (local y Docker); vendedor y técnico → 403 en `SecurityConfigTest` |
+| CA-17-05 | OK (prueba automática) | `OrdenServicioServiceImplTest`: el listado usa `idsOrdenConArchivo` una vez y nunca `exists…` por folio |
+| CA-17-06 | OK | `./mvnw -q verify` 102/102; Sonar 0 issues (el gate solo marca `new_coverage`, que se ignora) |
+
+Docker: imagen nueva, health `UP`, 401 sin credenciales y `/v3/api-docs` con las dos rutas y el campo `estatus` en los dos DTO.
+
+Bajas lógicas (204): órdenes 801, entrega 801, dirección 1001, cliente 1101 (ZZ-prueba-9). Render: pendiente tras el merge.
