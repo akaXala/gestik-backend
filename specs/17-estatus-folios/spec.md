@@ -49,6 +49,6 @@ Fecha de cancelación (la BD no la guarda), marcar como completado a mano, react
 
 # 3. Tareas
 - [x] T01 Campo `estatus` en órdenes y entregas, calculado por lotes, con sus pruebas (RF-17-01, 03; RN-17-01, 02, 04) → `feat(folios): estatus calculado de órdenes y entregas [spec-17]`
-- [ ] T02 Listados `/canceladas` solo para Administrador, con sus pruebas (RF-17-02; RN-17-03) → `feat(folios): listar órdenes y entregas canceladas [spec-17]`
+- [x] T02 Listados `/canceladas` solo para Administrador, con sus pruebas (RF-17-02; RN-17-03) → `feat(folios): listar órdenes y entregas canceladas [spec-17]`
 - [ ] T03 Sonar: 0 issues abiertos y Quality Gate OK
 - [ ] T04 Verificar CA-17-01…06 (local → Docker → Render) y registrar el resultado

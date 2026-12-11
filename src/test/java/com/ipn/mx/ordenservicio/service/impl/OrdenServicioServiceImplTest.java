@@ -38,6 +38,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Sort;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -257,5 +258,19 @@ class OrdenServicioServiceImplTest {
         assertThat(service.findAll()).extracting(OrdenServicioDTO::estatus).containsExactly("Completada");
         // RN-17-04: el listado no pregunta folio por folio
         verify(archivoRepository, never()).existsByOrdenIdOrdenAndActivoArchivoTrue(1);
+    }
+
+    @Test
+    void lasCanceladasSalenComoCanceladaAunqueTenganComprobante() {
+        service.save(dto(LocalDate.now(), "0", 2));
+        ArgumentCaptor<OrdenServicio> guardada = ArgumentCaptor.forClass(OrdenServicio.class);
+        verify(repository).saveAndFlush(guardada.capture());
+        OrdenServicio orden = guardada.getValue();
+        orden.setIdOrden(7);
+        orden.setActivoOrden(false);
+        when(repository.findByActivoOrdenFalse(Sort.by(Sort.Direction.DESC, "idOrden"))).thenReturn(List.of(orden));
+        when(archivoRepository.idsOrdenConArchivo(List.of(7))).thenReturn(Set.of(7));
+
+        assertThat(service.findCanceladas()).extracting(OrdenServicioDTO::estatus).containsExactly("Cancelada");
     }
 }

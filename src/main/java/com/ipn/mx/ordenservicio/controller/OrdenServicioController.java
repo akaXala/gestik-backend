@@ -43,6 +43,21 @@ public class OrdenServicioController {
         return ResponseEntity.ok(service.findAll());
     }
 
+    // GET http://localhost:8080/api/v1/gestik/ordenes-servicio/canceladas
+    @GetMapping("/ordenes-servicio/canceladas")
+    @Operation(summary = "Listar órdenes canceladas",
+            description = "Devuelve las órdenes dadas de baja, de la más reciente a la más antigua, con estatus "
+                    + "Cancelada. Solo el administrador.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Lista de órdenes canceladas",
+                    content = @Content(array = @ArraySchema(schema = @Schema(implementation = OrdenServicioDTO.class)))),
+            @ApiResponse(responseCode = "500", description = "Error inesperado",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    })
+    public ResponseEntity<List<OrdenServicioDTO>> readCanceladas() {
+        return ResponseEntity.ok(service.findCanceladas());
+    }
+
     // GET http://localhost:8080/api/v1/gestik/ordenes-servicio/1
     @GetMapping("/ordenes-servicio/{id}")
     @Operation(summary = "Consultar una orden por id", description = "Una orden inexistente o eliminada responde 404.")

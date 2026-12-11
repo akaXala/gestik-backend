@@ -42,6 +42,21 @@ public class EntregaController {
         return ResponseEntity.ok(service.findAll());
     }
 
+    // GET http://localhost:8080/api/v1/gestik/entregas/canceladas
+    @GetMapping("/entregas/canceladas")
+    @Operation(summary = "Listar entregas canceladas",
+            description = "Devuelve las entregas dadas de baja, de la más reciente a la más antigua, con estatus "
+                    + "Cancelada. Solo el administrador.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Lista de entregas canceladas",
+                    content = @Content(array = @ArraySchema(schema = @Schema(implementation = EntregaDTO.class)))),
+            @ApiResponse(responseCode = "500", description = "Error inesperado",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    })
+    public ResponseEntity<List<EntregaDTO>> readCanceladas() {
+        return ResponseEntity.ok(service.findCanceladas());
+    }
+
     // GET http://localhost:8080/api/v1/gestik/entregas/1
     @GetMapping("/entregas/{id}")
     @Operation(summary = "Consultar una entrega por id", description = "Una entrega inexistente o eliminada responde 404.")

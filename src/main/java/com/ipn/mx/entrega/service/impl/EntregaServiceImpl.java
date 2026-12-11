@@ -79,6 +79,12 @@ public class EntregaServiceImpl implements EntregaService {
 
     @Override
     @Transactional(readOnly = true)
+    public List<EntregaDTO> findCanceladas() {
+        return aListaDTO(repository.findByActivoEntregaFalse(Sort.by(Sort.Direction.DESC, "idEntrega")));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public EntregaDTO findById(Integer id) {
         return aDTO(buscarActiva(id));
     }

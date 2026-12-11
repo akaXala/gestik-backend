@@ -14,6 +14,11 @@ public interface OrdenServicioRepository extends JpaRepository<OrdenServicio, In
             "metodoPago", "disponibilidad"})
     List<OrdenServicio> findByActivoOrdenTrue(Sort sort);
 
+    /** RF-17-02: folios dados de baja, con las mismas relaciones que el listado. */
+    @EntityGraph(attributePaths = {"cliente", "direccion", "medioContacto", "empleado", "estatusPago",
+            "metodoPago", "disponibilidad"})
+    List<OrdenServicio> findByActivoOrdenFalse(Sort sort);
+
     /** Folios activos de un cliente (historial, RF-16-04). */
     List<OrdenServicio> findByClienteIdClienteAndActivoOrdenTrue(Integer idCliente);
 

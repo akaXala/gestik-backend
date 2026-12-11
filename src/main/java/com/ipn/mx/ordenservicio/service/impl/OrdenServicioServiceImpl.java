@@ -80,6 +80,12 @@ public class OrdenServicioServiceImpl implements OrdenServicioService {
 
     @Override
     @Transactional(readOnly = true)
+    public List<OrdenServicioDTO> findCanceladas() {
+        return aListaDTO(repository.findByActivoOrdenFalse(Sort.by(Sort.Direction.DESC, "idOrden")));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public OrdenServicioDTO findById(Integer id) {
         return aDTO(buscarActiva(id));
     }
