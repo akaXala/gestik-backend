@@ -49,7 +49,7 @@ public class Archivo implements Serializable {
     @Column(name = "contenido", nullable = false, updatable = false)
     private byte[] contenido;
 
-    @Column(name = "fecha_subida", nullable = false, insertable = false, updatable = false)
+    @Column(name = "fecha_subida", nullable = false, updatable = false)
     private LocalDateTime fechaSubida;
 
     @ManyToOne(fetch = FetchType.LAZY)
