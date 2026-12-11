@@ -15,7 +15,6 @@ import com.ipn.mx.ordenservicio.domain.OrdenServicio;
 import com.ipn.mx.ordenservicio.repository.OrdenServicioRepository;
 import com.ipn.mx.utilerias.exception.ConflictoException;
 import com.ipn.mx.utilerias.exception.ReglaNegocioException;
-import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -24,6 +23,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.function.Predicate;
 
@@ -32,12 +33,13 @@ import java.util.function.Predicate;
 public class ArchivoServiceImpl implements ArchivoService {
 
     private static final String NO_EXISTE = " no existe";
+    /** RN-18-01: la hora de México la pone la app; el DEFAULT de la BD tomaría la zona de la JVM (UTC en Render). */
+    private static final ZoneId ZONA = ZoneId.of("America/Mexico_City");
 
     private final ArchivoRepository repository;
     private final OrdenServicioRepository ordenRepository;
     private final FormatoEntregaRepository entregaRepository;
     private final EmpleadoRepository empleadoRepository;
-    private final EntityManager entityManager;
 
     @Override
     @Transactional
@@ -101,8 +103,8 @@ public class ArchivoServiceImpl implements ArchivoService {
                 .contenido(contenido)
                 .empleado(buscarEmpleado(idEmpleado))
                 .activoArchivo(true)
+                .fechaSubida(LocalDateTime.now(ZONA))
                 .build());
-        entityManager.refresh(guardado); // la fecha de subida la pone la BD
         return ArchivoMapper.convertirADTO(guardado);
     }
 
