@@ -23,7 +23,7 @@
 | 15 | [usuario-disponible](15-usuario-disponible/spec.md) | Consultar si un nombre de usuario está libre antes de dar de alta | Extra | ⚡ | `spec/15-usuario-disponible` | Verificada |
 | 16 | [historial-cambios](16-historial-cambios/spec.md) | Registrar y consultar quién cambió qué y cuándo en cada folio | Extra | Completo | `spec/16-historial-cambios` | Verificada |
 | 17 | [estatus-folios](17-estatus-folios/spec.md) | Estatus calculado de órdenes y entregas (Pendiente, Completada, Cancelada) y listados de cancelados para el dashboard | Extra | ⚡ | `spec/17-estatus-folios` | Verificada |
-| 18 | [hora-comprobantes](18-hora-comprobantes/spec.md) | Hora de subida de los comprobantes en hora de México (Render la guardaba en UTC) | Extra | ⚡ | `spec/18-hora-comprobantes` | En implementación |
+| 18 | [hora-comprobantes](18-hora-comprobantes/spec.md) | Hora de subida de los comprobantes en hora de México (Render la guardaba en UTC) | Extra | ⚡ | `spec/18-hora-comprobantes` | Implementada |
 
 ## Notas
 - Prioridad: primero lo que da puntos de rúbrica; los extras solo con aprobación explícita (CLAUDE.md §2.5).
