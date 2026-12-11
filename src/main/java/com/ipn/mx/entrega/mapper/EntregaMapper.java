@@ -17,8 +17,11 @@ public final class EntregaMapper {
     private EntregaMapper() {
     }
 
-    /** Debe llamarse dentro de la transacción: recorre relaciones LAZY. */
-    public static EntregaDTO convertirADTO(FormatoEntrega e) {
+    /**
+     * Debe llamarse dentro de la transacción: recorre relaciones LAZY.
+     * @param estatus calculado por el servicio ({@link com.ipn.mx.utilerias.EstatusFolio})
+     */
+    public static EntregaDTO convertirADTO(FormatoEntrega e, String estatus) {
         if (e == null) {
             return null;
         }
@@ -36,14 +39,7 @@ public final class EntregaMapper {
                 direccion == null ? null : DireccionMapper.textoDireccion(direccion),
                 e.getMetodoPago().getIdMetodo(), e.getMetodoPago().getTipo(),
                 e.getEstatusPago().getIdEstatusPago(), e.getEstatusPago().getNombre(),
-                e.getDetalle().stream().map(EntregaMapper::convertirDetalle).toList());
-    }
-
-    public static List<EntregaDTO> convertirAListaDTO(List<FormatoEntrega> entidades) {
-        if (entidades == null) {
-            return List.of();
-        }
-        return entidades.stream().map(EntregaMapper::convertirADTO).toList();
+                e.getDetalle().stream().map(EntregaMapper::convertirDetalle).toList(), estatus);
     }
 
     /** Copia los datos propios de la cabecera; referencias, IVA y total los pone el servicio. */

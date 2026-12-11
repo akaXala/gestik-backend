@@ -29,6 +29,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import com.ipn.mx.historial.dto.CambioDTO;
+import com.ipn.mx.archivo.repository.ArchivoRepository;
 import com.ipn.mx.historial.service.HistorialService;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
@@ -41,6 +42,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -67,6 +69,7 @@ class EntregaServiceImplTest {
     @Mock private EntityManager entityManager;
     @Mock private ApplicationEventPublisher publicador;
     @Mock private HistorialService historial;
+    @Mock private ArchivoRepository archivoRepository;
     @InjectMocks private EntregaServiceImpl service;
 
     private final Cliente cliente = Cliente.builder().idCliente(1).nombre("Carlos").activoCliente(true).build();
@@ -189,5 +192,23 @@ class EntregaServiceImplTest {
                 idSucursalEntrega, idDireccion, 1, 1,
                 List.of(new CreateOrUpdateDetalleDTO(null, "NB-X200", 1, new BigDecimal("199.99")),
                         new CreateOrUpdateDetalleDTO(null, "MK-1442", 2, new BigDecimal("99.99"))));
+    }
+
+    @Test
+    void elEstatusDependeDeLosComprobantesYSeCalculaPorLotes() {
+        EntregaDTO creada = service.save(dto(TipoEntrega.Domicilio, 1, null, "0", "0"));
+        assertThat(creada.estatus()).isEqualTo("Pendiente");
+
+        ArgumentCaptor<FormatoEntrega> guardada = ArgumentCaptor.forClass(FormatoEntrega.class);
+        verify(repository).saveAndFlush(guardada.capture());
+        FormatoEntrega entrega = guardada.getValue();
+        entrega.setIdEntrega(1);
+        when(repository.findById(1)).thenReturn(Optional.of(entrega));
+        when(archivoRepository.existsByEntregaIdEntregaAndActivoArchivoTrue(1)).thenReturn(true);
+        assertThat(service.findById(1).estatus()).isEqualTo("Completada");
+
+        when(repository.findByActivoEntregaTrue(any())).thenReturn(List.of(entrega));
+        when(archivoRepository.idsEntregaConArchivo(List.of(1))).thenReturn(Set.of());
+        assertThat(service.findAll()).extracting(EntregaDTO::estatus).containsExactly("Pendiente");
     }
 }

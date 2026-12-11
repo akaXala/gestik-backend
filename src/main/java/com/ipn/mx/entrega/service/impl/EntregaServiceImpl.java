@@ -29,6 +29,8 @@ import com.ipn.mx.historial.service.HistorialService;
 import com.ipn.mx.notificacion.event.EntregaCreadaEvent;
 import com.ipn.mx.producto.domain.Producto;
 import com.ipn.mx.producto.repository.ProductoRepository;
+import com.ipn.mx.archivo.repository.ArchivoRepository;
+import com.ipn.mx.utilerias.EstatusFolio;
 import com.ipn.mx.utilerias.exception.ReglaNegocioException;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityNotFoundException;
@@ -44,6 +46,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -66,17 +69,18 @@ public class EntregaServiceImpl implements EntregaService {
     private final EntityManager entityManager;
     private final ApplicationEventPublisher publicador;
     private final HistorialService historial;
+    private final ArchivoRepository archivoRepository;
 
     @Override
     @Transactional(readOnly = true)
     public List<EntregaDTO> findAll() {
-        return EntregaMapper.convertirAListaDTO(repository.findByActivoEntregaTrue(POR_ID));
+        return aListaDTO(repository.findByActivoEntregaTrue(POR_ID));
     }
 
     @Override
     @Transactional(readOnly = true)
     public EntregaDTO findById(Integer id) {
-        return EntregaMapper.convertirADTO(buscarActiva(id));
+        return aDTO(buscarActiva(id));
     }
 
     @Override
@@ -88,7 +92,7 @@ public class EntregaServiceImpl implements EntregaService {
         FormatoEntrega guardada = guardar(entrega);
         historial.registrarEntrega(guardada.getIdEntrega(), AccionHistorial.CREACION, List.of());
         publicador.publishEvent(eventoDeCreacion(guardada));
-        return EntregaMapper.convertirADTO(guardada);
+        return aDTO(guardada);
     }
 
     @Override
@@ -103,11 +107,25 @@ public class EntregaServiceImpl implements EntregaService {
             throw new ReglaNegocioException("El vendedor debe ser de la sucursal del folio " + entrega.getFolio());
         }
         // La foto se toma antes de aplicar: aplicar reemplaza el detalle
-        EntregaDTO antes = EntregaMapper.convertirADTO(entrega);
+        EntregaDTO antes = aDTO(entrega);
         aplicar(entrega, dto, vendedor);
-        EntregaDTO despues = EntregaMapper.convertirADTO(guardar(entrega));
+        EntregaDTO despues = aDTO(guardar(entrega));
         historial.registrarEntrega(id, AccionHistorial.EDICION, ComparadorFolio.entrega(antes, despues));
         return despues;
+    }
+
+    /** RF-17-01: el estatus depende de la baja lógica y de los comprobantes. */
+    private EntregaDTO aDTO(FormatoEntrega e) {
+        return EntregaMapper.convertirADTO(e, EstatusFolio.de(e.getActivoEntrega(),
+                archivoRepository.existsByEntregaIdEntregaAndActivoArchivoTrue(e.getIdEntrega())));
+    }
+
+    /** RN-17-04: los comprobantes de todo el listado se consultan juntos. */
+    private List<EntregaDTO> aListaDTO(List<FormatoEntrega> lista) {
+        Set<Integer> conComprobante = lista.isEmpty() ? Set.of()
+                : archivoRepository.idsEntregaConArchivo(lista.stream().map(FormatoEntrega::getIdEntrega).toList());
+        return lista.stream().map(e -> EntregaMapper.convertirADTO(e, EstatusFolio.de(e.getActivoEntrega(),
+                conComprobante.contains(e.getIdEntrega())))).toList();
     }
 
     @Override

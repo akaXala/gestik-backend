@@ -5,7 +5,9 @@ import com.ipn.mx.archivo.dto.ArchivoDTO;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 
 public interface ArchivoRepository extends JpaRepository<Archivo, Integer> {
 
@@ -20,6 +22,17 @@ public interface ArchivoRepository extends JpaRepository<Archivo, Integer> {
 
     @Query(METADATOS + "f.idEntrega = ?1 order by a.idArchivo")
     List<ArchivoDTO> listarDeEntrega(Integer idEntrega);
+
+    /** Ids de las órdenes de la lista que tienen al menos un comprobante activo (RN-17-04: una consulta). */
+    @Query("select distinct a.orden.idOrden from Archivo a where a.activoArchivo = true and a.orden.idOrden in ?1")
+    Set<Integer> idsOrdenConArchivo(Collection<Integer> idsOrden);
+
+    @Query("select distinct a.entrega.idEntrega from Archivo a where a.activoArchivo = true and a.entrega.idEntrega in ?1")
+    Set<Integer> idsEntregaConArchivo(Collection<Integer> idsEntrega);
+
+    boolean existsByOrdenIdOrdenAndActivoArchivoTrue(Integer idOrden);
+
+    boolean existsByEntregaIdEntregaAndActivoArchivoTrue(Integer idEntrega);
 
     boolean existsByOrdenIdOrdenAndHashSha256AndActivoArchivoTrue(Integer idOrden, String hashSha256);
 

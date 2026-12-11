@@ -32,7 +32,7 @@ class ComparadorFolioTest {
                         BigDecimal.ZERO, new BigDecimal("1000"))),
                 List.of(new MaterialDTO(idFila, 1, "NB-X200", cantidad, new BigDecimal("199.99"), null)),
                 List.of(new SoporteDTO(idFila, "Fijo", 1, new BigDecimal("300"), null)),
-                List.of(new TecnicoDTO(3, "Roberto Hernández")));
+                List.of(new TecnicoDTO(3, "Roberto Hernández")), "Pendiente");
     }
 
     private static EntregaDTO entrega(TipoEntrega tipo, String direccion, String sucursal, String envio) {
@@ -41,7 +41,7 @@ class ComparadorFolioTest {
                 BigDecimal.ZERO, new BigDecimal("579.98"), BigDecimal.ZERO, BigDecimal.ZERO, 5, "Carlos Ramírez",
                 2, "Ana Martínez", 1, "Mostrador", 1, "Sucursal Texcoco", null, sucursal, null, direccion,
                 1, "Efectivo", 3, "Sin pagar",
-                List.of(new DetalleDTO(1, 1, "NB-X200", 2, new BigDecimal("199.99"), null)));
+                List.of(new DetalleDTO(1, 1, "NB-X200", 2, new BigDecimal("199.99"), null)), "Pendiente");
     }
 
     @Test

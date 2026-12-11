@@ -15,6 +15,7 @@ import com.ipn.mx.cliente.repository.DireccionRepository;
 import com.ipn.mx.empleado.domain.Empleado;
 import com.ipn.mx.empleado.repository.EmpleadoRepository;
 import com.ipn.mx.historial.dto.CambioDTO;
+import com.ipn.mx.archivo.repository.ArchivoRepository;
 import com.ipn.mx.historial.service.HistorialService;
 import com.ipn.mx.notificacion.event.OrdenServicioCreadaEvent;
 import com.ipn.mx.notificacion.event.TecnicosAsignadosEvent;
@@ -42,6 +43,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Set;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -70,6 +72,7 @@ class OrdenServicioServiceImplTest {
     @Mock private EntityManager entityManager;
     @Mock private ApplicationEventPublisher publicador;
     @Mock private HistorialService historial;
+    @Mock private ArchivoRepository archivoRepository;
     @InjectMocks private OrdenServicioServiceImpl service;
 
     private final Cliente cliente = Cliente.builder().idCliente(1).nombre("Carlos").telefono("5512345678")
@@ -237,5 +240,22 @@ class OrdenServicioServiceImplTest {
     private static CreateOrUpdateOrdenServicioDTO dto(LocalDate fecha, String anticipo, int idEmpleado) {
         return new CreateOrUpdateOrdenServicioDTO(fecha, LocalTime.of(10, 0), null, BigDecimal.ZERO, BigDecimal.ZERO,
                 new BigDecimal(anticipo), 1, 1, 1, idEmpleado, 1, 1, null, List.of(), List.of(), List.of());
+    }
+
+    @Test
+    void elEstatusDependeDeLosComprobantesYSeCalculaPorLotes() {
+        OrdenServicioDTO creada = service.save(dto(LocalDate.now(), "0", 2));
+        assertThat(creada.estatus()).isEqualTo("Pendiente");
+
+        ArgumentCaptor<OrdenServicio> guardada = ArgumentCaptor.forClass(OrdenServicio.class);
+        verify(repository).saveAndFlush(guardada.capture());
+        OrdenServicio orden = guardada.getValue();
+        orden.setIdOrden(1);
+        when(repository.findByActivoOrdenTrue(any())).thenReturn(List.of(orden));
+        when(archivoRepository.idsOrdenConArchivo(List.of(1))).thenReturn(Set.of(1));
+
+        assertThat(service.findAll()).extracting(OrdenServicioDTO::estatus).containsExactly("Completada");
+        // RN-17-04: el listado no pregunta folio por folio
+        verify(archivoRepository, never()).existsByOrdenIdOrdenAndActivoArchivoTrue(1);
     }
 }

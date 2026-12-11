@@ -29,6 +29,8 @@ import com.ipn.mx.ordenservicio.repository.OrdenServicioRepository;
 import com.ipn.mx.ordenservicio.service.OrdenServicioService;
 import com.ipn.mx.producto.domain.Producto;
 import com.ipn.mx.producto.repository.ProductoRepository;
+import com.ipn.mx.archivo.repository.ArchivoRepository;
+import com.ipn.mx.utilerias.EstatusFolio;
 import com.ipn.mx.utilerias.exception.ReglaNegocioException;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityNotFoundException;
@@ -44,6 +46,7 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -67,17 +70,18 @@ public class OrdenServicioServiceImpl implements OrdenServicioService {
     private final EntityManager entityManager;
     private final ApplicationEventPublisher publicador;
     private final HistorialService historial;
+    private final ArchivoRepository archivoRepository;
 
     @Override
     @Transactional(readOnly = true)
     public List<OrdenServicioDTO> findAll() {
-        return OrdenServicioMapper.convertirAListaDTO(repository.findByActivoOrdenTrue(POR_ID));
+        return aListaDTO(repository.findByActivoOrdenTrue(POR_ID));
     }
 
     @Override
     @Transactional(readOnly = true)
     public OrdenServicioDTO findById(Integer id) {
-        return OrdenServicioMapper.convertirADTO(buscarActiva(id));
+        return aDTO(buscarActiva(id));
     }
 
     @Override
@@ -94,7 +98,7 @@ public class OrdenServicioServiceImpl implements OrdenServicioService {
                 guardada.getCliente().getNombre(), guardada.getFolio(), guardada.getFechaInstalacion(),
                 guardada.getHoraInstalacion(), DireccionMapper.textoDireccion(guardada.getDireccion()),
                 guardada.getTotal()));
-        return OrdenServicioMapper.convertirADTO(guardada);
+        return aDTO(guardada);
     }
 
     @Override
@@ -108,9 +112,9 @@ public class OrdenServicioServiceImpl implements OrdenServicioService {
             throw new ReglaNegocioException("El responsable debe ser de la sucursal del folio " + orden.getFolio());
         }
         // La foto se toma antes de aplicar: aplicar vacía y vuelve a llenar las colecciones
-        OrdenServicioDTO antes = OrdenServicioMapper.convertirADTO(orden);
+        OrdenServicioDTO antes = aDTO(orden);
         aplicar(orden, dto, responsable);
-        OrdenServicioDTO despues = OrdenServicioMapper.convertirADTO(guardarYRecalcular(orden));
+        OrdenServicioDTO despues = aDTO(guardarYRecalcular(orden));
         historial.registrarOrden(id, AccionHistorial.EDICION, ComparadorFolio.orden(antes, despues));
         return despues;
     }
@@ -128,7 +132,21 @@ public class OrdenServicioServiceImpl implements OrdenServicioService {
         if (!tecnicos.isEmpty()) {
             publicador.publishEvent(eventoDeTecnicos(guardada, tecnicos));
         }
-        return OrdenServicioMapper.convertirADTO(guardada);
+        return aDTO(guardada);
+    }
+
+    /** RF-17-01: el estatus depende de la baja lógica y de los comprobantes. */
+    private OrdenServicioDTO aDTO(OrdenServicio e) {
+        return OrdenServicioMapper.convertirADTO(e, EstatusFolio.de(e.getActivoOrden(),
+                archivoRepository.existsByOrdenIdOrdenAndActivoArchivoTrue(e.getIdOrden())));
+    }
+
+    /** RN-17-04: los comprobantes de todo el listado se consultan juntos. */
+    private List<OrdenServicioDTO> aListaDTO(List<OrdenServicio> lista) {
+        Set<Integer> conComprobante = lista.isEmpty() ? Set.of()
+                : archivoRepository.idsOrdenConArchivo(lista.stream().map(OrdenServicio::getIdOrden).toList());
+        return lista.stream().map(e -> OrdenServicioMapper.convertirADTO(e, EstatusFolio.de(e.getActivoOrden(),
+                conComprobante.contains(e.getIdOrden())))).toList();
     }
 
     @Override

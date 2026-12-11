@@ -99,5 +99,9 @@ public record EntregaDTO(
         @Schema(description = "Nombre del estatus", example = "Pagado")
         String estatusPago,
 
-        List<DetalleDTO> detalle) {
+        List<DetalleDTO> detalle,
+
+        @Schema(description = "Calculado: Pendiente, Completada (tiene comprobante) o Cancelada (dado de baja)",
+                example = "Pendiente", allowableValues = {"Pendiente", "Completada", "Cancelada"})
+        String estatus) {
 }
