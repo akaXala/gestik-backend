@@ -1,5 +1,5 @@
 # Spec 17 ⚡ — Estatus de los folios y listado de cancelados
-**Estado:** Implementada · **Modo:** rápido · **Depende de:** specs 08, 09 y 10 · Pedida por el usuario el 2026-12-10 para el dashboard de métricas (spec 08 del front).
+**Estado:** Verificada · **Modo:** rápido · **Depende de:** specs 08, 09 y 10 · Pedida por el usuario el 2026-12-10 para el dashboard de métricas (spec 08 del front).
 
 # 1. Spec
 
@@ -51,7 +51,7 @@ Fecha de cancelación (la BD no la guarda), marcar como completado a mano, react
 - [x] T01 Campo `estatus` en órdenes y entregas, calculado por lotes, con sus pruebas (RF-17-01, 03; RN-17-01, 02, 04) → `feat(folios): estatus calculado de órdenes y entregas [spec-17]`
 - [x] T02 Listados `/canceladas` solo para Administrador, con sus pruebas (RF-17-02; RN-17-03) → `feat(folios): listar órdenes y entregas canceladas [spec-17]`
 - [x] T03 Sonar: 0 issues abiertos y Quality Gate OK
-- [ ] T04 Verificar CA-17-01…06 (local → Docker → Render) y registrar el resultado
+- [x] T04 Verificar CA-17-01…06 (local → Docker → Render) y registrar el resultado
 
 ## Resultado de la verificación
 Local (perfil `local`, misma BD de Yugabyte) y Docker, 2026-12-10, sesión de administrador (front en `localhost:4300` con proxy al backend local). Datos: cliente ZZ-prueba-9 (1101), dirección 1001, orden TX-0026 (801), entrega TX-0027 (801).
@@ -67,4 +67,4 @@ Local (perfil `local`, misma BD de Yugabyte) y Docker, 2026-12-10, sesión de ad
 
 Docker: imagen nueva, health `UP`, 401 sin credenciales y `/v3/api-docs` con las dos rutas y el campo `estatus` en los dos DTO.
 
-Bajas lógicas (204): órdenes 801, entrega 801, dirección 1001, cliente 1101 (ZZ-prueba-9). Render: pendiente tras el merge.
+Bajas lógicas (204): órdenes 801, entrega 801, dirección 1001, cliente 1101 (ZZ-prueba-9). **Render** (tras el merge de la PR #29): `/v3/api-docs` publica las dos rutas; los listados traen `estatus` (TX-0001 y TX-0005 `Completada`, con comprobante); vendedor `amartinezh` y técnico `lramirezs` → 403 en las dos rutas `/canceladas`, sin sesión 401, administrador → 200 (29 folios, 19 cancelados, usados por el dashboard de la spec 08 del front). Con TX-0028 (ZZ-prueba-10, front spec 08): `Pendiente` → `Completada` al subir un comprobante → `Cancelada` al darla de baja.
