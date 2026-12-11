@@ -1,5 +1,5 @@
 # Spec 18 ⚡ — Hora de subida de los comprobantes en hora de México
-**Estado:** Implementada · **Modo:** rápido · **Depende de:** spec 10 · Pedida por el usuario el 2026-12-10 (hallazgo de la spec 16).
+**Estado:** Verificada · **Modo:** rápido · **Depende de:** spec 10 · Pedida por el usuario el 2026-12-10 (hallazgo de la spec 16).
 
 # 1. Spec
 
@@ -37,7 +37,7 @@ Corregir los comprobantes existentes; cambiar el tipo de la columna a `TIMESTAMP
 # 3. Tareas
 - [x] T01 Hora de México al subir comprobantes, con su prueba (RF-18-01, 02; RN-18-01) → `fix(archivo): guardar la hora de subida en hora de México [spec-18]`
 - [x] T02 Sonar: 0 issues abiertos
-- [ ] T03 Verificar CA-18-01…03 (local en UTC → Docker → Render) y registrar el resultado
+- [x] T03 Verificar CA-18-01…03 (local en UTC → Docker → Render) y registrar el resultado
 
 ## Resultado de la verificación
 Docker (contenedor en UTC, misma BD de Yugabyte), 2026-12-10, sesión de vendedor `amartinezh` (front en `localhost:4300` con proxy al contenedor). Datos: cliente ZZ-prueba-11 (1301), dirección 1201, orden TX-0029 (1001), comprobante 601.
@@ -45,7 +45,7 @@ Docker (contenedor en UTC, misma BD de Yugabyte), 2026-12-10, sesión de vendedo
 | CA | Resultado | Evidencia |
 |---|---|---|
 | CA-18-01 | OK | El contenedor marca 02:02 UTC; el comprobante 601 se guardó `2026-12-10T20:02:54`, igual que el reloj de México (20:02:54), en la respuesta del `POST` y en el listado |
-| CA-18-02 | Pendiente | Render, tras el merge |
+| CA-18-02 | OK | Render tras el merge de la PR #31: orden TX-0030 (ZZ-prueba-12), comprobante 602 guardado `2026-12-10T20:10:19`, igual que el reloj de México (20:10:19), en el `POST` y en el listado |
 | CA-18-03 | OK | `./mvnw -q verify` 103/103 (`laFechaDeSubidaEsLaHoraDeMexico`); Sonar 0 issues (el gate solo marca `new_coverage`, que se ignora) |
 
-Bajas (204): comprobante 601, orden 1001, dirección 1201, cliente 1301 (ZZ-prueba-11).
+Bajas (204): comprobante 601, orden 1001, dirección 1201, cliente 1301 (ZZ-prueba-11); en Render, comprobante 602, orden 1002, dirección 1202, cliente 1302 (ZZ-prueba-12).
