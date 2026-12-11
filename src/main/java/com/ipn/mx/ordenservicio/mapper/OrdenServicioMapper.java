@@ -24,8 +24,11 @@ public final class OrdenServicioMapper {
     private OrdenServicioMapper() {
     }
 
-    /** Debe llamarse dentro de la transacción: recorre relaciones LAZY. */
-    public static OrdenServicioDTO convertirADTO(OrdenServicio e) {
+    /**
+     * Debe llamarse dentro de la transacción: recorre relaciones LAZY.
+     * @param estatus calculado por el servicio ({@link com.ipn.mx.utilerias.EstatusFolio})
+     */
+    public static OrdenServicioDTO convertirADTO(OrdenServicio e, String estatus) {
         if (e == null) {
             return null;
         }
@@ -44,14 +47,7 @@ public final class OrdenServicioMapper {
                 e.getPantallas().stream().map(OrdenServicioMapper::convertirPantalla).toList(),
                 e.getMateriales().stream().map(OrdenServicioMapper::convertirMaterial).toList(),
                 e.getSoportes().stream().map(OrdenServicioMapper::convertirSoporte).toList(),
-                e.getTecnicos().stream().map(OrdenServicioMapper::convertirTecnico).toList());
-    }
-
-    public static List<OrdenServicioDTO> convertirAListaDTO(List<OrdenServicio> entidades) {
-        if (entidades == null) {
-            return List.of();
-        }
-        return entidades.stream().map(OrdenServicioMapper::convertirADTO).toList();
+                e.getTecnicos().stream().map(OrdenServicioMapper::convertirTecnico).toList(), estatus);
     }
 
     /** Copia los datos propios de la cabecera; las referencias las resuelve el servicio. */

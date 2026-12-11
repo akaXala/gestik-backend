@@ -12,6 +12,9 @@ public interface OrdenServicioService {
     /** Órdenes activas ordenadas por id. */
     List<OrdenServicioDTO> findAll();
 
+    /** RF-17-02: folios dados de baja, del más reciente al más antiguo (por id). */
+    List<OrdenServicioDTO> findCanceladas();
+
     OrdenServicioDTO findById(Integer id);
 
     /** Crea la orden; devuelve el folio y los totales que calculó la BD. */

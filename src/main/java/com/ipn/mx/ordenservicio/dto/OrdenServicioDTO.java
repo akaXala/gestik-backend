@@ -96,5 +96,9 @@ public record OrdenServicioDTO(
         List<PantallaDTO> pantallas,
         List<MaterialDTO> materiales,
         List<SoporteDTO> soportes,
-        List<TecnicoDTO> tecnicos) {
+        List<TecnicoDTO> tecnicos,
+
+        @Schema(description = "Calculado: Pendiente, Completada (tiene comprobante) o Cancelada (dado de baja)",
+                example = "Pendiente", allowableValues = {"Pendiente", "Completada", "Cancelada"})
+        String estatus) {
 }

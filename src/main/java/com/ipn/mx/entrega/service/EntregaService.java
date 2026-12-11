@@ -11,6 +11,9 @@ public interface EntregaService {
     /** Entregas activas ordenadas por id. */
     List<EntregaDTO> findAll();
 
+    /** RF-17-02: folios dados de baja, del más reciente al más antiguo (por id). */
+    List<EntregaDTO> findCanceladas();
+
     EntregaDTO findById(Integer id);
 
     /** Crea la entrega: calcula IVA y total; la BD pone folio y subtotal. */
